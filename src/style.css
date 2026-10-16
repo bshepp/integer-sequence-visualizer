@@ -761,3 +761,17 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 syst
 /* Language switch: a link to the same view on the other entry page. */
 .lang-switch { font-size: 13px; color: var(--muted); text-decoration: none; padding: 4px 8px; border-radius: 4px; }
 .lang-switch:hover { color: var(--text); text-decoration: underline; }
+
+/* Chinese page only. The English page's CSS is untouched by anything below. */
+html[lang="zh-CN"] body { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+html[lang="zh-CN"] .landing-lede,
+html[lang="zh-CN"] .landing-hero-body,
+html[lang="zh-CN"] .landing-strip-note,
+html[lang="zh-CN"] .about-body p,
+html[lang="zh-CN"] .about-who,
+html[lang="zh-CN"] .citation-note,
+html[lang="zh-CN"] .info-card { line-height: 1.7; }
+html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] .app-title, html[lang="zh-CN"] .app-subtitle,
+html[lang="zh-CN"] .section-label, html[lang="zh-CN"] .verdict { letter-spacing: 0; }
+html[lang="zh-CN"] em, html[lang="zh-CN"] i { font-style: normal; font-weight: 600; }
+html[lang="zh-CN"] .section-label, html[lang="zh-CN"] .verdict { text-transform: none; }

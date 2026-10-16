@@ -31,6 +31,12 @@ describe('zh/index.html head', () => {
   it('the Chinese card exists', () => {
     expect(existsSync(resolve(root, 'public/zh/og-card.png'))).toBe(true);
   });
+  it('style.css scopes Chinese typography to html[lang="zh-CN"]', () => {
+    const css = readFileSync(resolve(root, 'src/style.css'), 'utf8');
+    expect(css).toContain('html[lang="zh-CN"]');
+    expect(css).toMatch(/html\[lang="zh-CN"\][^{]*\{[^}]*line-height:\s*1\.7/);
+    expect(css).toMatch(/"Noto Sans CJK SC"/);
+  });
   it('the 404 page offers the Chinese entry', () => {
     const nf = readFileSync(resolve(root, 'public/404.html'), 'utf8');
     expect(nf).toContain('href="/zh/"');
