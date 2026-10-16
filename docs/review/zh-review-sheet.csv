@@ -168,6 +168,8 @@
 "cmp.on","Null model bar","Null model: on","零模型：开",""
 "cmp.chooseMode","Null model bar","Choose a comparison mode to use a null model","选择一种比较模式以使用零模型",""
 "cmp.seedTitle","Null model bar","Which random draw to use. The same seed always produces the same null model, so a shared link reproduces this exact picture.","使用哪一次随机抽样。相同的随机种子总是产生相同的零模型，因此分享的链接能原样重现这幅图。",""
+"cmp.reshuffle","Null model bar","Reshuffle","重新洗牌",""
+"cmp.redraw","Null model bar","Redraw","重新抽取",""
 "cmp.reshuffleTitle","Null model bar","Draw a different null model from the same sequence. Advances the seed, so the new picture is just as reproducible as the old one.","从同一个数列再抽一个不同的零模型。随机种子会递增，因此新图和旧图一样可以重现。",""
 "cmp.flip","Null model bar","Flip real / surrogate","翻转 真实 / 替代序列",""
 "cmp.field.showing","Null model bar","showing","显示",""
