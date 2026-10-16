@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { en } from '../../src/i18n/en';
 import { zh } from '../../src/i18n/zh';
+import { GLOSSARY_ZH } from '../../src/i18n/glossary.zh';
 
 /**
  * The two language files are one table with two columns, and these tests are
@@ -55,4 +56,15 @@ describe('the Chinese column is Chinese', () => {
       expect(s, `"${k}" ends in half-width punctuation`).toMatch(/[。！？：；）」』…一-鿿]$/);
     }
   });
+});
+
+describe('strict glossary terms are rendered the fixed way', () => {
+  for (const g of GLOSSARY_ZH.filter((g) => g.strict)) {
+    it(`"${g.en}" → "${g.zh}"`, () => {
+      const re = new RegExp(`\\b${g.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i');
+      for (const k of keys) {
+        if (re.test(en[k])) expect(zh[k], `"${k}" should contain "${g.zh}"`).toContain(g.zh);
+      }
+    });
+  }
 });
