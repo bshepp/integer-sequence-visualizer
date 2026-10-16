@@ -59,4 +59,17 @@ describe('the engine under zh', () => {
     const { costMessage } = await import('../../src/viz/renderCost');
     expect(costMessage('多弧曲线', 'polyarc', { angle: 1, modulus: 360, offset: -180 }, 100000)).toMatch(/项/);
   });
+
+  it('renders the landing in Chinese with the headline and verdict tags', async () => {
+    const { buildLanding } = await import('../../src/ui/landing');
+    const el = buildLanding({ onOpen() {}, onPick() {}, onAbout() {} });
+    expect(el.querySelector('h1.landing-title')!.textContent).toBe('图中哪一部分才是数列？');
+    expect(el.querySelector('.landing-open')!.textContent).toBe('打开完整引擎');
+    const tags = [...el.querySelectorAll('.verdict')].map((e) => e.textContent);
+    expect(tags.length).toBeGreaterThan(3);
+    for (const tag of tags) expect(tag).toMatch(/[一-鿿]/);
+    expect(el.querySelector('.hero-counts-label')!.textContent).toBe('用这么多素数绘制');
+    expect(el.querySelector('.landing-strip-label')!.textContent).toMatch(/实例分析/);
+    expect(el.querySelector('.landing-attribution')!.textContent).toContain('整数数列线上大全');
+  });
 });
