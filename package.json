@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:data": "node scripts/build-oeis-index.mjs",
+    "review-sheet": "node scripts/review-sheet.mjs",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest"
   },
