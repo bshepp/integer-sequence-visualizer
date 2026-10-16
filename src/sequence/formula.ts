@@ -1,4 +1,5 @@
 import type { Sequence } from './sequence';
+import { t as tr } from '../i18n/t';
 
 type Tok =
   | { kind: 'num'; value: bigint }
@@ -25,7 +26,7 @@ function tokenize(src: string): Tok[] {
       toks.push({ kind: 'op', value: c });
       i++;
     } else {
-      throw new Error(`Unexpected character "${c}"`);
+      throw new Error(tr('formula.unexpectedChar', { c }));
     }
   }
   return toks;
@@ -79,14 +80,14 @@ class Parser {
         const r = this.parseUnary(); const l = left;
         left = (n) => {
           const d = r(n);
-          if (d === 0n) throw new Error('Division by zero');
+          if (d === 0n) throw new Error(tr('formula.divZero'));
           return l(n) / d;
         };
       } else if (this.eatOp('%')) {
         const r = this.parseUnary(); const l = left;
         left = (n) => {
           const d = r(n);
-          if (d === 0n) throw new Error('Modulo by zero');
+          if (d === 0n) throw new Error(tr('formula.modZero'));
           return l(n) % d;
         };
       } else return left;
@@ -99,8 +100,8 @@ class Parser {
       const exp = this.parseUnary(); // right-associative; admits unary minus in exponent
       return (n) => {
         const e = exp(n);
-        if (e < 0n) throw new Error('Negative exponent not allowed');
-        if (e > 1000000n) throw new Error('Exponent too large (max 1e6)');
+        if (e < 0n) throw new Error(tr('formula.negExp'));
+        if (e > 1000000n) throw new Error(tr('formula.bigExp'));
         return base(n) ** e;
       };
     }
@@ -114,13 +115,13 @@ class Parser {
 
   parsePrimary(): Node {
     const t = this.peek();
-    if (!t) throw new Error('Unexpected end of formula');
+    if (!t) throw new Error(tr('formula.unexpectedEnd'));
     if (t.kind === 'num') { this.pos++; const v = t.value; return () => v; }
     if (t.kind === 'name') {
       this.pos++;
       if (t.value === 'n') return (n) => n;
       const fn = FUNCS[t.value];
-      if (!fn) throw new Error(`Unknown function or variable "${t.value}"`);
+      if (!fn) throw new Error(tr('formula.unknown', { name: t.value }));
       this.expectOp('(');
       const args: Node[] = [this.parseExpr()];
       while (this.eatOp(',')) args.push(this.parseExpr());
@@ -144,7 +145,7 @@ export function compileFormula(src: string): (n: bigint) => bigint {
   const node = p.parseExpr();
   if (p.pos !== p.toks.length) {
     const t = p.toks[p.pos]!;
-    throw new Error(`Unexpected "${'value' in t ? t.value : '?'}" after expression`);
+    throw new Error(tr('formula.unexpectedAfter', { tok: 'value' in t ? String(t.value) : '?' }));
   }
   return node;
 }

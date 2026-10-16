@@ -117,7 +117,8 @@ export function buildParamControls(
       sel.id = id;
       for (const opt of spec.options) {
         const o = document.createElement('option');
-        o.value = o.textContent = opt;
+        o.value = opt;
+        o.textContent = spec.optionLabels?.[opt] ?? opt;
         sel.appendChild(o);
       }
       sel.value = String(values[spec.id] ?? spec.default);

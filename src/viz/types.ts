@@ -6,7 +6,7 @@ export type ParamValue = number | string | boolean;
 export type Params = Record<string, ParamValue>;
 export type ParamSpec =
   | { kind: 'number'; id: string; label: string; default: number; min: number; max: number; step: number }
-  | { kind: 'select'; id: string; label: string; default: string; options: string[] }
+  | { kind: 'select'; id: string; label: string; default: string; options: string[]; optionLabels?: Record<string, string> }
   | { kind: 'boolean'; id: string; label: string; default: boolean };
 export type VizFamily = 'grid' | 'trajectory' | 'stats' | 'basic';
 

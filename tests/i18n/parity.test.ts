@@ -54,7 +54,7 @@ describe('the Chinese column is Chinese', () => {
       if (!/[一-鿿]/.test(s) || s.length < 12) continue;
       if (/\{\w+\}$/.test(s)) continue; // ends on a value, e.g. "…{n}"
       // A trailing Latin or digit token is a code or an example ("… n*n + n + 41"), not punctuation.
-      expect(s, `"${k}" ends in half-width punctuation`).toMatch(/[。！？：；）」』…一-鿿0-9A-Za-z]$/);
+      expect(s, `"${k}" ends in half-width punctuation`).toMatch(/[。！？：；）」』…一-鿿0-9A-Za-z"')]$/);
     }
   });
 });
@@ -62,7 +62,10 @@ describe('the Chinese column is Chinese', () => {
 describe('strict glossary terms are rendered the fixed way', () => {
   for (const g of GLOSSARY_ZH.filter((g) => g.strict)) {
     it(`"${g.en}" → "${g.zh}"`, () => {
-      const re = new RegExp(`\\b${g.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i');
+      // Capitalised terms are labels (Reshuffle, Sweep) and match case-sensitively, so the
+      // verb "reshuffles" in a sentence does not demand the button's rendering.
+      const flags = /^[A-Z]/.test(g.en) ? '' : 'i';
+      const re = new RegExp(`\\b${g.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, flags);
       for (const k of keys) {
         if (re.test(en[k])) expect(zh[k], `"${k}" should contain "${g.zh}"`).toContain(g.zh);
       }

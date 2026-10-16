@@ -3,6 +3,7 @@ import type { Params, Size, Visualizer } from './types';
 import { pathTransform, toScreen, nearestIndex, chordArc } from './pathTransform';
 import { edgeUses } from './overlap';
 import { applyStyle, strokeColorAt, styleFromParams, DEFAULT_STYLE, type RenderStyle } from './style';
+import { t } from '../i18n/t';
 
 export function turtlePath(seq: SequenceView, angleDeg: number, k: number): Array<{ x: number; y: number }> {
   const pts = [{ x: 0, y: 0 }];
@@ -77,16 +78,16 @@ export function strokePath(
 
 export const turtleViz: Visualizer = {
   id: 'turtle',
-  name: 'Turtle walk',
+  name: t('viz.turtle.name'),
   family: 'trajectory',
   minTerms: 4,
   explain: {
-    short: 'A path that turns by an angle set by each term, mod k.',
-    long: 'Starts at the origin and, for each term, turns by (angle x term mod k) degrees and steps forward one unit. The path is cumulative, so every term displaces everything drawn after it -- which makes this view extremely sensitive to ordering and a good place to see a null model bite hard. A permutation surrogate of the same sequence typically wanders somewhere completely different.',
+    short: t('viz.turtle.short'),
+    long: t('viz.turtle.long'),
   },
   params: [
-    { kind: 'number', id: 'angle', label: 'Angle °', default: 90, min: 1, max: 180, step: 1 },
-    { kind: 'number', id: 'k', label: 'Mod k', default: 4, min: 2, max: 24, step: 1 },
+    { kind: 'number', id: 'angle', label: t('viz.turtle.param.angle'), default: 90, min: 1, max: 180, step: 1 },
+    { kind: 'number', id: 'k', label: t('viz.turtle.param.k'), default: 4, min: 2, max: 24, step: 1 },
   ],
   render(seq: SequenceView, params: Params, ctx: CanvasRenderingContext2D, size: Size) {
     strokePath(turtlePath(seq, Number(params.angle), Number(params.k)), ctx, size, styleFromParams(params));

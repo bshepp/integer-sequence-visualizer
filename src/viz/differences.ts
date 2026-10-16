@@ -5,6 +5,7 @@ import { shouldUseLogScale, overrideFromParams } from './histogram';
 import { minMax } from './mathUtils';
 import { strokeColorAt, styleFromParams } from './style';
 import { canvasTheme } from './theme';
+import { t } from '../i18n/t';
 
 const MARGIN = 28;
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
@@ -50,15 +51,15 @@ function derived(seq: SequenceView, params: Params): number[] {
 
 export const differencesViz: Visualizer = {
   id: 'differences',
-  name: 'Differences & ratios',
+  name: t('viz.differences.name'),
   family: 'basic',
   minTerms: 3,
   explain: {
-    short: 'Successive differences a(n+1) - a(n), or successive ratios.',
-    long: 'Differences expose additive structure and ratios expose multiplicative structure -- a linear sequence has constant differences, a geometric one has constant ratios. Ratios are computed in log space, so Fibonacci converges visibly on the golden ratio instead of saturating. A difference surrogate reshuffles exactly this quantity, so comparing against it asks whether the order of the steps matters or only their multiset.',
+    short: t('viz.differences.short'),
+    long: t('viz.differences.long'),
   },
   params: [
-    { kind: 'select', id: 'mode', label: 'Mode', default: 'differences', options: ['differences', 'ratios'] },
+    { kind: 'select', id: 'mode', label: t('viz.differences.param.mode'), default: 'differences', options: ['differences', 'ratios'], optionLabels: { differences: t('viz.differences.option.mode.differences'), ratios: t('viz.differences.option.mode.ratios') } },
   ],
   statistics(seq: SequenceView, params: Params) {
     return { value: derived(seq, params) };

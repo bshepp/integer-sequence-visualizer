@@ -1,4 +1,5 @@
 import type { Sequence } from './sequence';
+import { t } from '../i18n/t';
 
 export type FetchLike = (url: string) => Promise<{
   ok: boolean; status: number;
@@ -9,7 +10,7 @@ const defaultFetch: FetchLike = (url) => fetch(url);
 
 export function normalizeANumber(input: string): string {
   const m = input.trim().match(/^[Aa]?(\d{1,6})$/);
-  if (!m) throw new Error(`"${input}" is not an OEIS A-number.`);
+  if (!m) throw new Error(t('oeis.notANumber', { input }));
   return 'A' + m[1]!.padStart(6, '0');
 }
 
@@ -35,7 +36,7 @@ function parseTerms(termsCsv: string): bigint[] {
 
 export async function lookupById(aNumber: string, fetchFn: FetchLike = defaultFetch): Promise<Sequence> {
   const id = normalizeANumber(aNumber);
-  const notFound = () => new Error(`No OEIS sequence found for ${id}.`);
+  const notFound = () => new Error(t('oeis.notFound', { id }));
   const res = await fetchFn(`/data/seq/${shardFor(id)}.json`);
   if (!res.ok) {
     // A 5xx means the /data/* origin itself is broken (bad deploy, outage),
@@ -43,7 +44,7 @@ export async function lookupById(aNumber: string, fetchFn: FetchLike = defaultFe
     // surface that distinctly rather than folding it into the not-found
     // message. A missing shard normally 404s (unknown/out-of-range id) and
     // is treated the same as a present-shard-but-missing-key below.
-    if (res.status >= 500) throw new Error(`OEIS data request failed (HTTP ${res.status}).`);
+    if (res.status >= 500) throw new Error(t('oeis.dataFailed', { status: res.status }));
     throw notFound();
   }
   const shard = (await res.json()) as ShardFile;
@@ -79,7 +80,7 @@ function loadSearchIndex(fetchFn: FetchLike): Promise<OeisSearchHit[]> {
   if (!searchIndexPromise) {
     searchIndexPromise = (async () => {
       const res = await fetchFn('/data/search-index.txt');
-      if (!res.ok) throw new Error(`Failed to load the OEIS search index (HTTP ${res.status}).`);
+      if (!res.ok) throw new Error(t('oeis.indexFailed', { status: res.status }));
       const text = await res.text();
       const hits: OeisSearchHit[] = [];
       for (const line of text.split('\n')) {
@@ -139,7 +140,7 @@ export function parseBFile(text: string, cap: number): bigint[] {
     expectedIndex = idx + 1n;
     if (terms.length >= cap) break;
   }
-  if (terms.length === 0) throw new Error('B-file contained no terms.');
+  if (terms.length === 0) throw new Error(t('oeis.bfileEmpty'));
   return terms;
 }
 
@@ -169,7 +170,7 @@ export async function fetchBFile(
 ): Promise<BFileResult> {
   const id = normalizeANumber(aNumber);
   const res = await fetchFn(`/api/${id}/b${id.slice(1)}.txt`);
-  if (!res.ok) throw new Error(`B-file request failed (HTTP ${res.status}).`);
+  if (!res.ok) throw new Error(t('oeis.bfileFailed', { status: res.status }));
   // Parsed one past the cap, so overrun is observable without a second pass
   // over the text or a duplicate of parseBFile's line rules - the discontinuity
   // break included, which a naive line count would get wrong.

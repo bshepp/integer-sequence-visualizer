@@ -40,4 +40,23 @@ describe('the engine under zh', () => {
     const headings = [...root.querySelectorAll('.sidebar h2, .load-panel h2, h2.section-label')].map((h) => h.textContent);
     expect(headings).toEqual(expect.arrayContaining(['加载数列', '预设', '已加载']));
   });
+
+  it('names the visualizers, surrogates and presets in Chinese', async () => {
+    const { registerAll } = await import('../../src/viz/all');
+    const { getVisualizer, allVisualizers } = await import('../../src/viz/registry');
+    if (allVisualizers().length === 0) registerAll();
+    expect(getVisualizer('polyarc').name).toBe('多弧曲线');
+    expect(getVisualizer('ulam').name).toBe('乌拉姆螺旋');
+    expect(getVisualizer('polyarc').explain.short.length).toBeGreaterThan(4);
+    expect(getVisualizer('polyarc').explain.long).toMatch(/[一-鿿]/);
+    const turn = getVisualizer('polyarc').params.find((p) => p.id === 'turn')!;
+    expect(turn.kind === 'select' && turn.optionLabels?.['maths']).toBe('数学方向');
+    const { SURROGATE_EXPLAIN } = await import('../../src/nullmodel/surrogates');
+    expect(SURROGATE_EXPLAIN.permutation.short).toBe('同样的各项，随机排列。');
+    const { PRESETS } = await import('../../src/sequence/presets');
+    expect(PRESETS.find((p) => p.aNumber === 'A039685')!.label).toBe('拉链 (Zipper)');
+    expect(PRESETS.find((p) => p.aNumber === 'A001571')!.label).toBe('A001571');
+    const { costMessage } = await import('../../src/viz/renderCost');
+    expect(costMessage('多弧曲线', 'polyarc', { angle: 1, modulus: 360, offset: -180 }, 100000)).toMatch(/项/);
+  });
 });

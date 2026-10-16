@@ -3,6 +3,7 @@ import type { Params, Size, Visualizer } from './types';
 import { minMax } from './mathUtils';
 import { strokeColorAt, styleFromParams } from './style';
 import { canvasTheme } from './theme';
+import { t } from '../i18n/t';
 
 const MARGIN = 28;
 
@@ -16,15 +17,15 @@ function values(seq: SequenceView, scale: string): number[] {
 
 export const scatterViz: Visualizer = {
   id: 'scatter',
-  name: 'Term vs index',
+  name: t('viz.scatter.name'),
   family: 'basic',
   minTerms: 2,
   explain: {
-    short: 'Each term plotted against its position in the sequence.',
-    long: 'The plainest possible view: term value on the vertical axis, index along the horizontal. Growth rate, sign changes, and outliers are all visible here before any other technique is applied. Under a permutation null the same values reappear in scrambled order, so anything still visible once the values are in a new order is a property of the value distribution rather than of the ordering.',
+    short: t('viz.scatter.short'),
+    long: t('viz.scatter.long'),
   },
   params: [
-    { kind: 'select', id: 'scale', label: 'Scale', default: 'linear', options: ['linear', 'log'] },
+    { kind: 'select', id: 'scale', label: t('viz.scatter.param.scale'), default: 'linear', options: ['linear', 'log'], optionLabels: { linear: t('viz.scatter.option.scale.linear'), log: t('viz.scatter.option.scale.log') } },
   ],
   statistics(seq: SequenceView, params: Params) {
     // Must match render()'s values() exactly: render folds sign into log
