@@ -1,4 +1,7 @@
 import type { Sequence } from '../sequence/sequence';
+import { t } from '../i18n/t';
+import { fmtInt } from '../i18n/locale';
+import type { Key } from '../i18n/en';
 import type { PresetView } from '../sequence/presets';
 import { SequenceView } from '../sequence/sequence';
 import { registerAll } from '../viz/all';
@@ -91,7 +94,7 @@ export function mountApp(root: HTMLElement): void {
   const skip = document.createElement('a');
   skip.className = 'skip-link';
   skip.href = `#${uid}-main`;
-  skip.textContent = 'Skip to the visualization';
+  skip.textContent = t('app.skip');
   root.appendChild(skip);
 
   const header = document.createElement('header');
@@ -102,20 +105,20 @@ export function mountApp(root: HTMLElement): void {
   // assistive technology had nothing to anchor the document outline to.
   const title = document.createElement('h1');
   title.className = 'app-title';
-  title.textContent = 'Ulam';
+  title.textContent = t('app.title');
   const subtitle = document.createElement('span');
   subtitle.className = 'app-subtitle';
-  subtitle.textContent = 'OEIS sequence visualizer';
+  subtitle.textContent = t('app.subtitle');
   wordmark.append(title, subtitle);
   const tagline = document.createElement('p');
   tagline.className = 'app-tagline';
   // Says what is measured rather than promising a verdict on reality. A null
   // model reports whether one named scrambling reproduces one named number,
   // which is a smaller and more defensible claim than "is that pattern real".
-  tagline.textContent = 'Render an integer sequence, then measure how much of the picture comes from the numbers and how much from the way it is drawn.';
+  tagline.textContent = t('app.tagline');
   const headerNav = document.createElement('nav');
   headerNav.className = 'header-nav';
-  headerNav.setAttribute('aria-label', 'Pages');
+  headerNav.setAttribute('aria-label', t('nav.pages'));
   // Refreshes the style panel too: the black-lines hint depends on the theme,
   // so a theme change with the panel open would leave it stale.
   const themeUi = buildThemeToggle(() => { styleUi.refresh(); nullStyleUi.refresh(); redraw(); });
@@ -124,12 +127,12 @@ export function mountApp(root: HTMLElement): void {
   const navExamples = document.createElement('button');
   navExamples.className = 'header-nav-button';
   navExamples.type = 'button';
-  navExamples.textContent = 'Worked examples';
+  navExamples.textContent = t('nav.examples');
   navExamples.addEventListener('click', () => goTo(EXAMPLES_HASH));
   const navAbout = document.createElement('button');
   navAbout.className = 'header-nav-button';
   navAbout.type = 'button';
-  navAbout.textContent = 'About';
+  navAbout.textContent = t('nav.about');
   navAbout.addEventListener('click', () => goTo(ABOUT_HASH));
   headerNav.append(navExamples, navAbout);
 
@@ -153,21 +156,21 @@ export function mountApp(root: HTMLElement): void {
   // would break the licence text into fragments.
   const attributionText = document.createElement('span');
   attributionText.className = 'attribution-text';
-  attributionText.append('Sequence data from ');
+  attributionText.append(t('attribution.before'));
   const oeisLink = document.createElement('a');
   oeisLink.href = 'https://oeis.org/';
   oeisLink.target = '_blank';
   oeisLink.rel = 'noopener noreferrer';
-  oeisLink.textContent = 'The On-Line Encyclopedia of Integer Sequences';
+  oeisLink.textContent = t('attribution.oeis');
   attributionText.appendChild(oeisLink);
-  attributionText.append('®, © OEIS Foundation Inc., used under ');
+  attributionText.append(t('attribution.middle'));
   const ccLink = document.createElement('a');
   ccLink.href = 'https://creativecommons.org/licenses/by-sa/4.0/';
   ccLink.target = '_blank';
   ccLink.rel = 'noopener noreferrer';
   ccLink.textContent = 'CC BY-SA 4.0';
   attributionText.appendChild(ccLink);
-  attributionText.append('.');
+  attributionText.append(t('attribution.after'));
   footer.appendChild(attributionText);
 
   // Assembled at runtime rather than written into the HTML. The address is
@@ -179,7 +182,7 @@ export function mountApp(root: HTMLElement): void {
   const user = 'bshepp';
   const host = ['gmail', 'com'].join('.');
   contact.href = `mailto:${user}@${host}`;
-  contact.textContent = `Contact: ${user}@${host}`;
+  contact.textContent = t('footer.contact', { email: `${user}@${host}` });
   footer.appendChild(contact);
 
   root.appendChild(footer);
@@ -273,7 +276,7 @@ export function mountApp(root: HTMLElement): void {
   for (const v of allVisualizers()) {
     const o = document.createElement('option');
     o.value = v.id;
-    o.textContent = `${v.family} · ${v.name}`;
+    o.textContent = `${t(`viz.family.${v.family}` as Key)} · ${v.name}`;
     picker.appendChild(o);
   }
   picker.value = state.vizId;
@@ -289,7 +292,7 @@ export function mountApp(root: HTMLElement): void {
     bar.update(Boolean(getVisualizer(state.vizId).statistics), supportsSuperimpose(getVisualizer(state.vizId)));
     redraw();
   });
-  picker.setAttribute('aria-label', 'Visualization technique');
+  picker.setAttribute('aria-label', t('viz.picker'));
   topbar.appendChild(picker);
 
   // Style is set-once-and-forget for most sessions, and six always-visible
@@ -313,8 +316,8 @@ export function mountApp(root: HTMLElement): void {
     g.append(l, inner);
     return g;
   };
-  const realGroup = styleGroup('Real', styleUi.el);
-  const nullGroup = styleGroup('Null', nullStyleUi.el);
+  const realGroup = styleGroup(t('style.real'), styleUi.el);
+  const nullGroup = styleGroup(t('style.null'), nullStyleUi.el);
   stylePanels.append(realGroup);
 
   // The null's style lives under the null model's own bar rather than beside
@@ -337,17 +340,15 @@ export function mountApp(root: HTMLElement): void {
     nullStylePanel.classList.toggle('style-panels--split', !styleLinked);
     // Short, and the two labels are pinned to one width in CSS: a button that
     // changes size when you press it shifts everything after it in the bar.
-    linkBtn.textContent = styleLinked ? 'Style: linked' : 'Style: split';
+    linkBtn.textContent = styleLinked ? t('style.linked') : t('style.split');
     linkBtn.setAttribute('aria-pressed', String(!styleLinked));
-    linkBtn.title = styleLinked
-      ? 'Give the null model its own line and colour settings'
-      : 'Draw the null model with the same settings as the real sequence';
+    linkBtn.title = styleLinked ? t('style.linkedTitle') : t('style.splitTitle');
   }
 
   const styleToggle = document.createElement('button');
   styleToggle.className = 'style-toggle';
   styleToggle.type = 'button';
-  styleToggle.textContent = 'Style';
+  styleToggle.textContent = t('style.toggle');
   styleToggle.setAttribute('aria-expanded', 'false');
   // Two ids: the button now opens a panel in the topbar and another under the
   // comparison bar, and aria-controls takes a list precisely so a control that
@@ -388,11 +389,11 @@ export function mountApp(root: HTMLElement): void {
     }
     if (key === 'null') {
       return {
-        title: 'Null model',
+        title: t('null.title'),
         body: [
-          'Any drawing of a sequence is also a drawing of the drawing method. A null model is the control: the same sequence with one thing deliberately destroyed. If a feature is still there afterwards, it did not depend on the thing that was destroyed; if it goes, it did.',
-          `Currently showing the ${comparison.surrogate} surrogate. ${SURROGATE_EXPLAIN[comparison.surrogate].long}`,
-          'One surrogate is one sample, and a single draw can mislead in either direction. Reshuffle draws another for a second opinion. Sweep runs a few hundred and reports where the real sequence falls against the whole spread, which is the number worth quoting.',
+          t('null.explain1'),
+          t('null.explain2', { surrogate: t(`null.${comparison.surrogate}.name` as Key), long: SURROGATE_EXPLAIN[comparison.surrogate].long }),
+          t('null.explain3'),
         ].join('\n\n'),
       };
     }
@@ -483,7 +484,7 @@ export function mountApp(root: HTMLElement): void {
   function rebuildParams(): void {
     const current = getVisualizer(state.vizId);
     vizShort.textContent = current.explain.short;
-    explainBtn.setAttribute('aria-label', `What is the ${current.name} view?`);
+    explainBtn.setAttribute('aria-label', t('explain.whatIs', { name: current.name }));
     paramsHost.replaceChildren(
       buildParamControls(getVisualizer(state.vizId).params, state.params, (id, value) => {
         state.params[id] = value;
@@ -558,11 +559,11 @@ export function mountApp(root: HTMLElement): void {
     const view = new SequenceView(state.seq);
     const corr = correspondingIndex(pinnedIndex, comparison.surrogate, state.seq.terms, comparison.seed);
     const term = describeHit({ kind: 'term', index: pinnedIndex }, view);
-    if (comparison.mode === 'off') return panel === 'real' ? `pinned ${term}` : null;
-    const other = corr.traced ? 'same term' : 'index-for-index';
+    if (comparison.mode === 'off') return panel === 'real' ? t('pin.term', { term }) : null;
+    const other = corr.traced ? t('pin.sameTerm') : t('pin.indexForIndex');
     return panel === 'real'
-      ? `pinned ${term} - ${other} in null at n = ${corr.index}`
-      : `pinned n = ${corr.index} - ${other} in real at n = ${pinnedIndex}`;
+      ? t('pin.realToNull', { term, other, n: corr.index })
+      : t('pin.nullToReal', { n: corr.index, other, m: pinnedIndex });
   }
 
   function syncPinned(): void {
@@ -575,16 +576,16 @@ export function mountApp(root: HTMLElement): void {
     const view = new SequenceView(state.seq);
     const corr = correspondingIndex(pinnedIndex, comparison.surrogate, state.seq.terms, comparison.seed);
     const here = describeHit({ kind: 'term', index: pinnedIndex }, view);
-    if (comparison.mode === 'off') return `pinned ${here}`;
-    const surr = comparison.surrogate;
+    if (comparison.mode === 'off') return t('pin.term', { term: here });
+    const surr = t(`null.${comparison.surrogate}.name` as Key);
     if (pinnedPanel === 'null') {
       return corr.traced
-        ? `pinned in ${surr} null at n = ${corr.index} - same term in real: ${here}`
-        : `pinned in ${surr} null at n = ${corr.index} - index-for-index in real: ${here}`;
+        ? t('pin.inNullSame', { surr, n: corr.index, here })
+        : t('pin.inNullIndex', { surr, n: corr.index, here });
     }
     return corr.traced
-      ? `pinned ${here} - same term in ${surr} null at n = ${corr.index}`
-      : `pinned ${here} - ${surr} null does not preserve terms, showing n = ${corr.index}`;
+      ? t('pin.hereSame', { here, surr, n: corr.index })
+      : t('pin.hereIndex', { here, surr, n: corr.index });
   }
   const showPinned = (): void => readout.set(pinnedText());
   let viewport: Viewport = { ...IDENTITY_VIEWPORT };
@@ -810,11 +811,11 @@ export function mountApp(root: HTMLElement): void {
   const slug = () => (state.seq?.aNumber ?? state.seq?.name ?? 'sequence').replace(/[^\w.-]+/g, '-');
 
   mkExport('export-png', 'PNG', () => {
-    if (!state.seq) { showNotice('Load a sequence first.'); return; }
+    if (!state.seq) { showNotice(t('notice.loadFirst')); return; }
     exportCanvasPng(canvas, state.seq, `${slug()}-${state.vizId}.png`);
   });
   mkExport('export-svg', 'SVG', () => {
-    if (!state.seq) { showNotice('Load a sequence first.'); return; }
+    if (!state.seq) { showNotice(t('notice.loadFirst')); return; }
     // Re-rendered rather than traced from the bitmap: the canvas has already
     // thrown the geometry away, so the only way to get paths back is to draw
     // it again onto a surface that records them.
@@ -840,21 +841,20 @@ export function mountApp(root: HTMLElement): void {
     // already saved, and the number is the one that decides whether an editor
     // will open it happily.
     if (bytes > 4_000_000) {
-      showNotice(`Saved ${(bytes / 1e6).toFixed(1)} MB of SVG, ${elements.toLocaleString()} elements. `
-        + 'Editors get slow past a few hundred thousand - fewer terms, or a lower Mod b, makes a smaller file.');
+      showNotice(t('export.svgSaved', { mb: (bytes / 1e6).toFixed(1), n: fmtInt(elements) }) + t('export.svgSlow'));
     }
   });
   mkExport('export-csv', 'CSV', () => {
-    if (!state.seq) { showNotice('Load a sequence first.'); return; }
+    if (!state.seq) { showNotice(t('notice.loadFirst')); return; }
     downloadBlob(`${slug()}.csv`, 'text/csv;charset=utf-8', toCSV(state.seq, sequenceRows(state.seq), viewMeta()));
   });
   mkExport('export-json', 'JSON', () => {
-    if (!state.seq) { showNotice('Load a sequence first.'); return; }
+    if (!state.seq) { showNotice(t('notice.loadFirst')); return; }
     downloadBlob(`${slug()}.json`, 'application/json', toJSON(state.seq, sequenceRows(state.seq), viewMeta()));
   });
 
-  mkExport('copy-citation', 'Copy citation', () => {
-    if (!state.seq) { showNotice('Load a sequence first.'); return; }
+  mkExport('copy-citation', t('export.copyCitation'), () => {
+    if (!state.seq) { showNotice(t('notice.loadFirst')); return; }
     const text = citationFor({
       seq: state.seq,
       vizName: getVisualizer(state.vizId).name,
@@ -863,20 +863,20 @@ export function mountApp(root: HTMLElement): void {
     });
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text)
-        .then(() => showNotice('Citation copied.'))
-        .catch(() => showError('Could not copy the citation.'));
+        .then(() => showNotice(t('export.citationCopied')))
+        .catch(() => showError(t('export.citationFailed')));
     } else {
       showNotice(text);
     }
   });
 
-  mkExport('copy-link', 'Copy link', () => {
+  mkExport('copy-link', t('export.copyLink'), () => {
     // Selecting a long hash out of the address bar is awkward even now that it
     // is readable, and copying the address is the thing people do most.
     const url = location.href;
-    const done = () => showNotice('Link copied - it reproduces this exact view.');
+    const done = () => showNotice(t('export.linkCopied'));
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(url).then(done).catch(() => showError('Could not copy the link.'));
+      navigator.clipboard.writeText(url).then(done).catch(() => showError(t('export.linkFailed')));
     } else {
       showNotice(url);
     }
@@ -886,10 +886,10 @@ export function mountApp(root: HTMLElement): void {
 
   const dataTable = buildDataTable();
   dataTable.el.id = `${uid}-data-table`;
-  const tableToggle = mkExport('table-toggle', 'Show the numbers', () => {
+  const tableToggle = mkExport('table-toggle', t('export.showNumbers'), () => {
     dataTable.toggle();
     tableToggle.setAttribute('aria-expanded', String(dataTable.isOpen()));
-    tableToggle.textContent = dataTable.isOpen() ? 'Hide the numbers' : 'Show the numbers';
+    tableToggle.textContent = dataTable.isOpen() ? t('export.hideNumbers') : t('export.showNumbers');
     // drawScene pins the canvas to an explicit pixel width and height, so it
     // does not follow its flex container on its own. Revealing the table
     // shrinks the wrapper but left the canvas at its old size, overhanging
@@ -901,7 +901,7 @@ export function mountApp(root: HTMLElement): void {
 
   // Shape, not colour: the hue ramp already runs start-to-end, and the first
   // version's blue-on-warm / pink-on-cool dots read as pointing the wrong way.
-  const endsToggle = mkExport('ends-toggle', 'Mark ends', () => {
+  const endsToggle = mkExport('ends-toggle', t('export.markEnds'), () => {
     markEnds = !markEnds;
     syncEnds();
     userChanged();
@@ -910,9 +910,7 @@ export function mountApp(root: HTMLElement): void {
   function syncEnds(): void {
     endsToggle.setAttribute('aria-pressed', String(markEnds));
     endsToggle.classList.toggle('ends-toggle--on', markEnds);
-    endsToggle.title = markEnds
-      ? 'Hide the endpoint marks'
-      : 'Ring the first term and fill the last, so you can see where the drawing begins and ends';
+    endsToggle.title = markEnds ? t('export.endsHide') : t('export.endsShow');
   }
   syncEnds();
 
@@ -929,9 +927,8 @@ export function mountApp(root: HTMLElement): void {
     drawSequence = drawBox.checked;
     redraw();
   });
-  drawToggle.append(drawBox, document.createTextNode('Draw the sequence'));
-  drawToggle.title = 'Untick to load and analyse large sequences without paying to render them. '
-    + 'The numbers, exports, statistics and sweeps keep working.';
+  drawToggle.append(drawBox, document.createTextNode(t('draw.label')));
+  drawToggle.title = t('draw.title');
   exportBar.appendChild(drawToggle);
 
   barSep();
@@ -991,11 +988,11 @@ export function mountApp(root: HTMLElement): void {
       wrap.appendChild(b);
       return b;
     };
-    const who = target === 'both' ? ', both panels' : `, ${target} panel`;
-    btn('zoom-out', '−', `Zoom out${who}`, () => scale(1 / 1.4));
+    const who = t(`zoom.who.${target}` as Key);
+    btn('zoom-out', '−', t('zoom.out', { who }), () => scale(1 / 1.4));
     wrap.appendChild(label);
-    btn('zoom-in', '+', `Zoom in${who}`, () => scale(1.4));
-    btn('zoom-reset', 'Reset', `Reset zoom and pan${who}`, () => {
+    btn('zoom-in', '+', t('zoom.in', { who }), () => scale(1.4));
+    btn('zoom-reset', t('zoom.reset'), t('zoom.resetAria', { who }), () => {
       if (target !== 'null') viewport = { ...IDENTITY_VIEWPORT };
       if (target !== 'real') nullViewport = { ...IDENTITY_VIEWPORT };
       setViewport(viewport, 'real');
@@ -1014,8 +1011,8 @@ export function mountApp(root: HTMLElement): void {
   // Shared first, so it is the one a bare ".zoom-in" resolves to and the one
   // present in the common case.
   const zoomShared = mkZoomGroup('both', '');
-  const zoomReal = mkZoomGroup('real', 'real');
-  const zoomNull = mkZoomGroup('null', 'null');
+  const zoomReal = mkZoomGroup('real', t('panel.real'));
+  const zoomNull = mkZoomGroup('null', t('panel.null'));
 
   function syncZoomBars(): void {
     zoomShared.wrap.hidden = !viewportLinked;
@@ -1044,11 +1041,11 @@ export function mountApp(root: HTMLElement): void {
   const sweepBtn = document.createElement('button');
   sweepBtn.className = 'sweep-button';
   sweepBtn.type = 'button';
-  sweepBtn.textContent = 'Sweep…';
+  sweepBtn.textContent = t('sweep.button');
   sweepBtn.addEventListener('click', () => {
-    if (!state.seq) { showNotice('Load a sequence first.'); return; }
+    if (!state.seq) { showNotice(t('notice.loadFirst')); return; }
     const numeric = getVisualizer(state.vizId).params.filter((p) => p.kind === 'number');
-    if (numeric.length === 0) { showNotice('This visualizer has no numeric parameters to sweep.'); return; }
+    if (numeric.length === 0) { showNotice(t('sweep.noParams')); return; }
     // Which parameter to sweep is chosen inside the dialog now. It used to be
     // a window.prompt() fired before opening, which blocks the renderer, has
     // no accessible context, and made switching parameters a close-and-reopen.
@@ -1085,11 +1082,9 @@ export function mountApp(root: HTMLElement): void {
   viewLinkBtn.className = 'link-toggle view-link-toggle';
   viewLinkBtn.type = 'button';
   function syncViewLink(): void {
-    viewLinkBtn.textContent = viewportLinked ? 'Pan/zoom: linked' : 'Pan/zoom: split';
+    viewLinkBtn.textContent = viewportLinked ? t('view.linked') : t('view.split');
     viewLinkBtn.setAttribute('aria-pressed', String(!viewportLinked));
-    viewLinkBtn.title = viewportLinked
-      ? 'Let the null model be zoomed and panned on its own'
-      : 'Zoom and pan both panels together';
+    viewLinkBtn.title = viewportLinked ? t('view.linkedTitle') : t('view.splitTitle');
   }
   viewLinkBtn.addEventListener('click', () => {
     viewportLinked = !viewportLinked;
@@ -1136,7 +1131,7 @@ export function mountApp(root: HTMLElement): void {
   nullInfoBtn.className = 'explain-button';
   nullInfoBtn.type = 'button';
   nullInfoBtn.textContent = 'i';
-  nullInfoBtn.setAttribute('aria-label', 'What is a null model?');
+  nullInfoBtn.setAttribute('aria-label', t('null.whatIs'));
   nullInfoBtn.dataset.info = 'null';
   nullInfoBtn.setAttribute('aria-expanded', 'false');
   nullInfoBtn.setAttribute('aria-controls', `${uid}-explain`);
@@ -1169,7 +1164,7 @@ export function mountApp(root: HTMLElement): void {
       if (localStorage.getItem(SHARE_HINT_KEY)) return;
       localStorage.setItem(SHARE_HINT_KEY, '1');
     } catch { return; } // private mode: skip rather than nag every reload
-    showNotice('The address bar now points at this exact view. Bookmark it to come back, or use Copy link.');
+    showNotice(t('notice.addressBar'));
   }
 
   /** A change the reader made, as opposed to one the app made for them. */
@@ -1233,11 +1228,11 @@ export function mountApp(root: HTMLElement): void {
    */
   function seqLabel(seq: Sequence): string {
     const who = seq.aNumber ?? seq.name;
-    return `${who} · ${seq.terms.length.toLocaleString()} terms`;
+    return t('identity.terms', { who, n: fmtInt(seq.terms.length) });
   }
 
   function panelLabel(role: string, seq: Sequence): string {
-    return role ? `${role} - ${seqLabel(seq)}` : seqLabel(seq);
+    return role ? t('identity.labelled', { role, identity: seqLabel(seq) }) : seqLabel(seq);
   }
 
   function drawScene(): void {
@@ -1249,7 +1244,7 @@ export function mountApp(root: HTMLElement): void {
       const described = getVisualizer(state.vizId);
       canvas.setAttribute(
         'aria-label',
-        `${described.name} of ${seqLabel(state.seq)}. ${described.explain.long}`,
+        t('canvas.aria', { name: described.name, identity: seqLabel(state.seq), long: described.explain.long }),
       );
     }
 
@@ -1269,30 +1264,30 @@ export function mountApp(root: HTMLElement): void {
     if (!state.seq) {
       ctx.fillStyle = canvasTheme().muted;
       ctx.font = '16px system-ui';
-      ctx.fillText('Load a sequence to begin - try a preset on the left.', 24, 40);
+      ctx.fillText(t('canvas.empty'), 24, 40);
       return;
     }
     if (!drawSequence) {
       // Says what is still available rather than only what is switched off: the
       // point of the toggle is that the rest of the app keeps working, and a
       // blank canvas on its own reads as a failure.
-      const t = canvasTheme();
-      ctx.fillStyle = t.text;
+      const pal = canvasTheme();
+      ctx.fillStyle = pal.text;
       ctx.font = '16px system-ui';
-      ctx.fillText('Drawing is off.', 24, 40);
-      ctx.fillStyle = t.muted;
+      ctx.fillText(t('canvas.drawingOff'), 24, 40);
+      ctx.fillStyle = pal.muted;
       ctx.font = '13px system-ui';
       ctx.fillText(
-        `${state.seq.terms.length.toLocaleString()} terms loaded. The numbers, exports, statistics and sweeps all still work.`,
+        t('canvas.loadedNoDraw', { n: fmtInt(state.seq.terms.length) }),
         24, 66,
       );
-      ctx.fillText('Tick "Draw the sequence" in the bar below to draw it.', 24, 88);
+      ctx.fillText(t('canvas.tickToDraw'), 24, 88);
       return;
     }
     const viz = getVisualizer(state.vizId);
     const view = new SequenceView(state.seq);
     if (view.length < viz.minTerms) {
-      showNotice(`${viz.name} works best with at least ${viz.minTerms} terms (loaded: ${view.length}).`);
+      showNotice(t('notice.minTerms', { name: viz.name, min: viz.minTerms, loaded: view.length }));
     }
     /**
      * Where the drawing begins and ends: a ring on the first term, a disc on
@@ -1350,7 +1345,7 @@ export function mountApp(root: HTMLElement): void {
             styleLineWidth: drawStyle.lineWidth / panelViewport.zoom,
           }, ctx, { width: w, height: h });
         } catch (e) {
-          showError(`Render failed: ${e instanceof Error ? e.message : String(e)}`);
+          showError(t('error.render', { msg: e instanceof Error ? e.message : String(e) }));
         }
         ctx.restore();
         // Drawn after restoring, so labels keep their size at any zoom, and
@@ -1363,10 +1358,10 @@ export function mountApp(root: HTMLElement): void {
 
     if (comparison.mode === 'side') {
       const surr = surrogateSequence(state.seq, comparison.surrogate, comparison.seed);
-      draw(state.seq, width / 2 - 1, height, 0, panelLabel('real', state.seq));
+      draw(state.seq, width / 2 - 1, height, 0, panelLabel(t('panel.real'), state.seq));
       ctx.strokeStyle = canvasTheme().grid;
       ctx.beginPath(); ctx.moveTo(width / 2, 0); ctx.lineTo(width / 2, height); ctx.stroke();
-      draw(surr, width / 2 - 1, height, width / 2 + 1, panelLabel(`${comparison.surrogate} null`, surr), 'null');
+      draw(surr, width / 2 - 1, height, width / 2 + 1, panelLabel(t('identity.null', { surrogate: t(`null.${comparison.surrogate}.name` as Key) }), surr), 'null');
 
       if (pinnedIndex !== null && viz.position) {
         const panel = { width: width / 2 - 1, height };
@@ -1408,7 +1403,7 @@ export function mountApp(root: HTMLElement): void {
         viz.render(view, { ...state.params, ...styleToParams(style) }, ctx, { width, height });
         drawEnds(realSeq, { width, height }, viewportFor('real'));
         if (style.showLabels) {
-          drawCanvasLabel(ctx, `${seqLabel(realSeq)} - real over ${comparison.surrogate} null${styleLinked ? ' (grey)' : ''}`, 10, 16);
+          drawCanvasLabel(ctx, t('canvas.realOver', { identity: seqLabel(realSeq), surrogate: t(`null.${comparison.surrogate}.name` as Key) }) + (styleLinked ? t('canvas.grey') : ''), 10, 16);
         }
       });
       if (pinnedIndex !== null && viz.position) {
@@ -1419,7 +1414,7 @@ export function mountApp(root: HTMLElement): void {
       const shown = comparison.showSurrogate
         ? surrogateSequence(state.seq, comparison.surrogate, comparison.seed)
         : state.seq;
-      draw(shown, width, height, 0, panelLabel(comparison.showSurrogate ? `${comparison.surrogate} null` : 'real', shown), comparison.showSurrogate ? 'null' : 'real');
+      draw(shown, width, height, 0, panelLabel(comparison.showSurrogate ? t('identity.null', { surrogate: t(`null.${comparison.surrogate}.name` as Key) }) : t('panel.real'), shown), comparison.showSurrogate ? 'null' : 'real');
 
       // The marker persists across the flip, anchoring the eye on one term
       // while the substrate swaps underneath it.
@@ -1493,7 +1488,7 @@ export function mountApp(root: HTMLElement): void {
             // instead of being silently wedged.
             ensembleKey = '';
             ensembleFailed = true;
-            showError(`Ensemble failed: ${m}`);
+            showError(t('error.ensemble', { msg: m }));
           },
         });
       }
@@ -1519,11 +1514,11 @@ export function mountApp(root: HTMLElement): void {
         // "the next redraw retries" is literal - a window resize retries
         // too, not just a parameter change - so this says "will retry"
         // rather than naming one specific trigger.
-        ctx.fillText('Ensemble computation failed - will retry automatically.', 24, 40);
+        ctx.fillText(t('canvas.ensembleFailed'), 24, 40);
       } else {
         ctx.fillStyle = canvasTheme().muted;
         ctx.font = '14px system-ui';
-        ctx.fillText(`Computing ${comparison.ensembleN}-surrogate ensemble…`, 24, 40);
+        ctx.fillText(t('canvas.computing', { n: comparison.ensembleN }), 24, 40);
       }
     } else {
       draw(state.seq, width, height, 0, panelLabel('', state.seq));
@@ -1622,7 +1617,7 @@ export function mountApp(root: HTMLElement): void {
       try { applySeq(sequenceFromFormula(ref.src, ref.count)); }
       catch (e) { showError(e instanceof Error ? e.message : String(e)); }
     } else if (ref?.kind === 'paste') {
-      try { applySeq({ terms: ref.terms.map(BigInt), name: 'Pasted sequence', offset: 0, source: 'paste' }); }
+      try { applySeq({ terms: ref.terms.map(BigInt), name: t('seq.pasted'), offset: 0, source: 'paste' }); }
       catch (e) { showError(e instanceof Error ? e.message : String(e)); }
     }
   }
@@ -1726,7 +1721,7 @@ export function mountApp(root: HTMLElement): void {
   busy.className = 'busy';
   busy.hidden = true;
   busy.setAttribute('role', 'status');
-  busy.textContent = 'Rendering…';
+  busy.textContent = t('canvas.rendering');
   canvasWrap.appendChild(busy);
 
   let resizeTimer: ReturnType<typeof setTimeout> | null = null;
