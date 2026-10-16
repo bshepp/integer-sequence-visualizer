@@ -49,6 +49,15 @@ export function exportOgCard(): void {
     ctx.fillText(url, W - 40 - ctx.measureText(url).width, H - 26);
   }
 
+  // /?ogcard=show puts the card over the page at its exact size instead of
+  // downloading it, so a headless browser screenshot can capture it:
+  //   chrome --headless --window-size=1200,630 --screenshot=card.png <url>
+  if (new URLSearchParams(location.search).get('ogcard') === 'show') {
+    canvas.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:2147483647`;
+    document.body.appendChild(canvas);
+    return;
+  }
+
   canvas.toBlob((blob) => {
     if (!blob) return;
     const a = document.createElement('a');
