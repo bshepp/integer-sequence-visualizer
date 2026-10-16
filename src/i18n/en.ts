@@ -436,6 +436,9 @@ export const en = {
   'about.thread.before': 'The thread: ',
   'about.repo.before': 'Source, MIT licensed: ',
   'about.namesZh': 'Chinese sequence names on the Chinese page are machine translations (Claude Opus 5.5), not OEIS text; the English name is authoritative. They are licensed CC BY-SA 4.0 as well.',
+
+  // Social card
+  'og.subline': 'Left: an OEIS sequence. Right: the same terms, shuffled.',
 } as const;
 
 export type Key = keyof typeof en;

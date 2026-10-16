@@ -40,6 +40,7 @@ import { buildSvg, downloadSvg, type SvgPanel } from './exportSvg';
 import { buildDataTable } from './dataTable';
 import { citationFor } from './citation';
 import { buildFeedbackLink } from './feedbackLink';
+import { buildLangSwitch } from './langSwitch';
 import { DEFAULT_STYLE, styleToParams, styleFromParams, type RenderStyle } from '../viz/style';
 import { heroEntry } from '../examples/entries';
 import type { ExampleEntry } from '../examples/types';
@@ -123,6 +124,7 @@ export function mountApp(root: HTMLElement): void {
   // so a theme change with the panel open would leave it stale.
   const themeUi = buildThemeToggle(() => { styleUi.refresh(); nullStyleUi.refresh(); redraw(); });
   headerNav.appendChild(themeUi.el);
+  headerNav.appendChild(buildLangSwitch());
 
   const navExamples = document.createElement('button');
   navExamples.className = 'header-nav-button';

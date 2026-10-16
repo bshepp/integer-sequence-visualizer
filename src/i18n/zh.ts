@@ -435,4 +435,7 @@ export const zh: Record<Key, string> = {
   'about.thread.before': '讨论串：',
   'about.repo.before': '源代码，MIT 许可：',
   'about.namesZh': '本站中文页面上的中文数列名称为机器翻译（Claude Opus 5.5），并非 OEIS 的译文；以英文原名为准。中文名称同样依 CC BY-SA 4.0 许可提供。',
+
+  // Social card
+  'og.subline': '左：一个 OEIS 数列。右：同样的各项，打乱顺序。',
 };

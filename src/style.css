@@ -757,3 +757,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 syst
 }
 .randomise-params:hover { border-color: var(--accent); }
 :root[data-theme="light"] .randomise-params { background: #ffffff; border-color: #c8ccd4; }
+
+/* Language switch: a link to the same view on the other entry page. */
+.lang-switch { font-size: 13px; color: var(--muted); text-decoration: none; padding: 4px 8px; border-radius: 4px; }
+.lang-switch:hover { color: var(--text); text-decoration: underline; }

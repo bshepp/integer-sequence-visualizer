@@ -6,6 +6,7 @@ import { getVisualizer } from '../viz/registry';
 import { surrogateSequence } from './comparison';
 import { canvasTheme, withCanvas } from '../viz/theme';
 import { buildFeedbackLink } from './feedbackLink';
+import { buildLangSwitch } from './langSwitch';
 import { NCURVE_URL } from './links';
 import { primes } from '../examples/sequences';
 import { t } from '../i18n/t';
@@ -413,12 +414,13 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   cc.textContent = 'CC BY-SA 4.0';
   attribution.append(cc, t('attribution.after'));
 
-  if (opts.themeToggle) {
-    const nav = document.createElement('div');
-    nav.className = 'landing-nav';
-    nav.appendChild(opts.themeToggle);
-    el.appendChild(nav);
-  }
+  // Always built: the language switch lives here even when the caller has
+  // no theme toggle to hand over (tests, and any future embed).
+  const nav = document.createElement('div');
+  nav.className = 'landing-nav';
+  if (opts.themeToggle) nav.appendChild(opts.themeToggle);
+  nav.appendChild(buildLangSwitch());
+  el.appendChild(nav);
   const feedback = buildFeedbackLink('landing-feedback');
 
   el.append(

@@ -1,4 +1,5 @@
 import { buildFeedbackLink } from './feedbackLink';
+import { buildLangSwitch } from './langSwitch';
 import { NCURVE_URL } from './links';
 import { t } from '../i18n/t';
 import { currentLocale } from '../i18n/locale';
@@ -169,6 +170,7 @@ export function buildAbout(opts: AboutOptions): HTMLElement {
   // way to leave the page. Also keeps it clear of the initial focus target,
   // which is the first .page-nav-button.
   if (opts.themeToggle) nav.append(opts.themeToggle);
+  nav.append(buildLangSwitch());
 
   const body = document.createElement('div');
   body.className = 'about-body';
