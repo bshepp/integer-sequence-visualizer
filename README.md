@@ -269,3 +269,32 @@ must be run at least once beforehand (and re-run periodically to refresh
 the daily snapshot) so `public/data/` exists and gets copied into `dist/`;
 without it, lookup and search fail gracefully with a visible error banner
 rather than working.
+
+## Chinese page
+
+`/zh/` is the same app in Simplified Chinese. `zh/index.html` is a second Vite
+entry that differs from `index.html` only in its `<html lang="zh-CN">` and its
+head metadata; the app reads `lang` once at load and picks its strings. A
+language link in each page's navigation goes to the same view in the other
+language, hash included.
+
+- Every user-facing string lives in `src/i18n/en.ts` and `src/i18n/zh.ts`,
+  one key per line. `tests/i18n/parity.test.ts` checks the two have the same
+  keys and placeholders, that the Chinese column is translated, and that
+  terms in `src/i18n/glossary.zh.ts` marked strict are rendered the fixed way.
+- OEIS names show Chinese first and English in brackets. The gallery and
+  preset sequences use reviewed translations in
+  `src/i18n/oeis-names.zh.json`. Citations, exports and file names always
+  use the English OEIS name.
+- `npm run review-sheet` writes `docs/review/zh-review-sheet.{md,csv}` for a
+  human reviewer: every string with its English, its Chinese and where it
+  appears, then the glossary and the featured names.
+- Chinese names for the rest of the OEIS come from
+  `scripts/translate-names.mjs` (see
+  `docs/superpowers/plans/2026-10-15-mandarin-names-plan-b.md`). Pass its
+  cache to the data build with
+  `npm run build:data -- --names-zh <cache.jsonl>`; that emits
+  `search-index.zh.txt`, a `z` field per sequence and `meta.names_zh`. Without
+  it the Chinese page searches the English index.
+- The Chinese social card is `public/zh/og-card.png`, made the same way as the
+  English one from `/zh/?ogcard`; the download is named `zh-og-card.png`.
