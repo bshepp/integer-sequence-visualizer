@@ -1,3 +1,4 @@
+import { t } from '../i18n/t';
 /**
  * When a modulus has nothing left to reduce.
  *
@@ -32,6 +33,5 @@ export function inertModulusAbove(terms: readonly bigint[]): number | null {
 
 /** Said once, when a reader first pushes the modulus past the point of effect. */
 export function inertModulusMessage(threshold: number): string {
-  return `Every term is ${threshold} or less, so the residues are just the terms: `
-    + `any modulus above ${threshold} draws the same picture.`;
+  return t('notice.inertModulus', { threshold });
 }

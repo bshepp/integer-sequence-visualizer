@@ -53,7 +53,8 @@ describe('the Chinese column is Chinese', () => {
       const s = zh[k].trim();
       if (!/[一-鿿]/.test(s) || s.length < 12) continue;
       if (/\{\w+\}$/.test(s)) continue; // ends on a value, e.g. "…{n}"
-      expect(s, `"${k}" ends in half-width punctuation`).toMatch(/[。！？：；）」』…一-鿿]$/);
+      // A trailing Latin or digit token is a code or an example ("… n*n + n + 41"), not punctuation.
+      expect(s, `"${k}" ends in half-width punctuation`).toMatch(/[。！？：；）」』…一-鿿0-9A-Za-z]$/);
     }
   });
 });

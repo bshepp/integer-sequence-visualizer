@@ -6,6 +6,9 @@ import { PRESETS, type PresetView } from '../sequence/presets';
 import { labelledControl } from './a11y';
 import type { Params } from '../viz/types';
 import { estimateFrameMs, bandFor, costMessage, type CostBand } from '../viz/renderCost';
+import { t } from '../i18n/t';
+import { fmtInt } from '../i18n/locale';
+import type { Key } from '../i18n/en';
 
 interface Handlers {
   onSequence(seq: Sequence): void;
@@ -45,11 +48,11 @@ export function buildSequencePanel(handlers: Handlers): {
   }
 
   // --- tabs (WAI-ARIA tab pattern) ---
-  el.appendChild(sectionLabel('Load a sequence'));
+  el.appendChild(sectionLabel(t('panel.section.load')));
   const tabBar = document.createElement('div');
   tabBar.className = 'tab-bar';
   tabBar.setAttribute('role', 'tablist');
-  tabBar.setAttribute('aria-label', 'How to load a sequence');
+  tabBar.setAttribute('aria-label', t('panel.tabsAria'));
 
   const panes: Record<string, HTMLElement> = {};
   const tabNames = ['A-number', 'Search', 'Custom'];
@@ -73,7 +76,7 @@ export function buildSequencePanel(handlers: Handlers): {
     const btn = document.createElement('button');
     btn.className = 'tab-button';
     btn.type = 'button';
-    btn.textContent = name;
+    btn.textContent = t(`panel.tab.${name}` as Key);
     btn.id = `${uid}-tab-${i}`;
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-controls', `${uid}-pane-${i}`);
@@ -117,10 +120,10 @@ export function buildSequencePanel(handlers: Handlers): {
     const btn = document.createElement('button');
     // "Load" alone sat under an A-number field beside a b-file button also
     // beginning "Load", and named neither what it loaded nor how much.
-    btn.textContent = 'Load Sequence';
+    btn.textContent = t('panel.load');
     btn.addEventListener('click', () => load(lookupById(input.value)));
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') load(lookupById(input.value)); });
-    pane.append(labelledControl('OEIS A-number', input), btn);
+    pane.append(labelledControl(t('panel.aNumberLabel'), input), btn);
     el.appendChild(pane);
   }
 
@@ -128,9 +131,9 @@ export function buildSequencePanel(handlers: Handlers): {
   {
     const pane = panes['Search']!;
     const input = document.createElement('input');
-    input.placeholder = 'e.g. partition numbers';
+    input.placeholder = t('search.placeholder');
     const btn = document.createElement('button');
-    btn.textContent = 'Search';
+    btn.textContent = t('search.button');
     const status = document.createElement('div');
     status.className = 'search-status';
     status.setAttribute('role', 'status');
@@ -145,7 +148,7 @@ export function buildSequencePanel(handlers: Handlers): {
       const firstLoad = !indexLoaded;
       if (firstLoad) {
         btn.disabled = true;
-        status.textContent = 'Loading search index…';
+        status.textContent = t('search.loading');
       }
       search(input.value)
         .then((hits) => {
@@ -153,8 +156,8 @@ export function buildSequencePanel(handlers: Handlers): {
           results.replaceChildren();
           // Announce the outcome; without this a screen-reader user gets a
           // silently repopulated list and no sign anything happened.
-          status.textContent = `${hits.length} match${hits.length === 1 ? '' : 'es'}`;
-          if (hits.length === 0) { handlers.onError('No matches.'); return; }
+          status.textContent = hits.length === 1 ? t('search.matches.one') : t('search.matches.many', { n: hits.length });
+          if (hits.length === 0) { handlers.onError(t('search.none')); return; }
           for (const hit of hits.slice(0, 12)) {
             const li = document.createElement('li');
             const a = document.createElement('button');
@@ -170,13 +173,13 @@ export function buildSequencePanel(handlers: Handlers): {
             btn.disabled = false;
             // Only clear the "Loading search index…" placeholder if the
             // result handler did not already replace it with a count.
-            if (status.textContent === 'Loading search index…') status.textContent = '';
+            if (status.textContent === t('search.loading')) status.textContent = '';
           }
         });
     };
     btn.addEventListener('click', run);
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
-    pane.append(labelledControl('Search OEIS by keyword', input), btn, status, results);
+    pane.append(labelledControl(t('search.label'), input), btn, status, results);
     el.appendChild(pane);
   }
 
@@ -184,16 +187,16 @@ export function buildSequencePanel(handlers: Handlers): {
   {
     const pane = panes['Custom']!;
     const ta = document.createElement('textarea');
-    ta.placeholder = 'Paste terms: 0, 1, 1, 2, 3, 5, …';
+    ta.placeholder = t('panel.pastePlaceholder');
     const pasteBtn = document.createElement('button');
-    pasteBtn.textContent = 'Load pasted';
+    pasteBtn.textContent = t('panel.loadPasted');
     pasteBtn.addEventListener('click', () => {
       try { handlers.onSequence(sequenceFromPaste(ta.value)); }
       catch (e) { handlers.onError(e instanceof Error ? e.message : String(e)); }
     });
 
     const formula = document.createElement('input');
-    formula.placeholder = 'Formula in n, e.g. n*n + n + 41';
+    formula.placeholder = t('panel.formulaPlaceholder');
     const formulaErr = document.createElement('div');
     formulaErr.className = 'formula-error';
     formulaErr.id = `${uid}-formula-error`;
@@ -209,17 +212,17 @@ export function buildSequencePanel(handlers: Handlers): {
     count.type = 'number';
     count.value = '200';
     const formulaBtn = document.createElement('button');
-    formulaBtn.textContent = 'Generate';
+    formulaBtn.textContent = t('panel.generate');
     formulaBtn.addEventListener('click', () => {
       try { handlers.onSequence(sequenceFromFormula(formula.value, Number(count.value))); }
       catch (e) { handlers.onError(e instanceof Error ? e.message : String(e)); }
     });
     pane.append(
-      labelledControl('Paste sequence terms', ta),
+      labelledControl(t('panel.pasteLabel'), ta),
       pasteBtn,
-      labelledControl('Formula in n', formula),
+      labelledControl(t('panel.formulaLabel'), formula),
       formulaErr,
-      labelledControl('Number of terms to generate', count),
+      labelledControl(t('panel.countLabel'), count),
       formulaBtn,
     );
     el.appendChild(pane);
@@ -245,7 +248,7 @@ export function buildSequencePanel(handlers: Handlers): {
   // to promise "all terms" while a box directly beneath it capped the fetch,
   // so the one number that decided what you got was the one thing the action
   // did not mention.
-  bfileBtn.textContent = 'Load terms (b-file)';
+  bfileBtn.textContent = t('panel.bfile.load');
 
   const bfileCap = document.createElement('input');
   bfileCap.type = 'number';
@@ -335,7 +338,7 @@ export function buildSequencePanel(handlers: Handlers): {
   const syncCapUi = (): void => {
     const n = capValue();
     const band = bandAt(n);
-    bfileBtn.textContent = `Load up to ${n.toLocaleString()} terms (b-file)`;
+    bfileBtn.textContent = t('panel.bfile.loadUpTo', { n: fmtInt(n) });
     bfileBtn.classList.toggle('bfile-button--caution', band === 'caution');
     bfileBtn.classList.toggle('bfile-button--hot', band === 'hot');
 
@@ -363,7 +366,7 @@ export function buildSequencePanel(handlers: Handlers): {
     bfilePending.hidden = !capDirty;
     // No longer repeats the number: the button beside it is now saying it, and
     // a status line that restates the control it sits under is noise.
-    bfilePending.textContent = 'Not fetched yet - press the button above.';
+    bfilePending.textContent = t('panel.bfile.pending');
   };
   const setCap = (n: number, from: 'slider' | 'box'): void => {
     const clamped = Math.max(1, Math.min(capCeiling, Math.round(n) || 1));
@@ -399,7 +402,7 @@ export function buildSequencePanel(handlers: Handlers): {
 
   const bfileHint = document.createElement('p');
   bfileHint.className = 'bfile-hint';
-  bfileHint.textContent = 'Most sequences only get interesting with more terms - this fetches the full list from OEIS.';
+  bfileHint.textContent = t('panel.bfile.hint');
 
   bfileBtn.addEventListener('click', () => {
     const seq = loadedSeq;
@@ -462,13 +465,13 @@ export function buildSequencePanel(handlers: Handlers): {
     bfileBtn.disabled = !available;
     bfileCap.disabled = !available;
     bfileSlider.disabled = !available;
-    bfileBtn.title = available ? '' : 'Load an OEIS sequence first';
+    bfileBtn.title = available ? '' : t('panel.bfile.loadFirst');
   }
 
   bfileBox.append(
     bfileBtn,
-    labelledControl('Maximum terms to fetch', bfileCap),
-    labelledControl('Maximum terms to fetch (slider)', bfileSlider, { visible: false }),
+    labelledControl(t('panel.bfile.cap'), bfileCap),
+    labelledControl(t('panel.bfile.capSlider'), bfileSlider, { visible: false }),
     bfilePending,
     bfileCost,
     bfileHint,
@@ -480,13 +483,13 @@ export function buildSequencePanel(handlers: Handlers): {
   syncBfile();
 
   // info card
-  el.appendChild(sectionLabel('Loaded'));
+  el.appendChild(sectionLabel(t('panel.section.loaded')));
   const info = document.createElement('div');
   info.className = 'info-card';
   el.appendChild(info);
 
   // presets shelf
-  el.appendChild(sectionLabel('Presets'));
+  el.appendChild(sectionLabel(t('panel.section.presets')));
   const shelf = document.createElement('div');
   shelf.className = 'presets-shelf';
   for (const p of PRESETS) {
@@ -517,7 +520,7 @@ export function buildSequencePanel(handlers: Handlers): {
             // leaving a sparse picture to pass for the one Bill named.
             onPreset(seq, view);
             handlers.onError(
-              `The b-file did not load (${e instanceof Error ? e.message : String(e)}), so this is drawn from the ${seq.terms.length} terms the OEIS entry lists inline.`,
+              t('panel.bfile.failed', { msg: e instanceof Error ? e.message : String(e), n: seq.terms.length }),
             );
           }
         })
@@ -546,7 +549,7 @@ export function buildSequencePanel(handlers: Handlers): {
       a.textContent = seq.aNumber;
       meta.appendChild(a);
     }
-    meta.append(`${seq.aNumber ? ' · ' : ''}${seq.terms.length.toLocaleString()} terms · ${seq.source}`);
+    meta.append(`${seq.aNumber ? ' · ' : ''}${t('panel.meta', { n: fmtInt(seq.terms.length), source: seq.source })}`);
     info.appendChild(meta);
 
     // Whether that count is the whole b-file or the cap talking. Only shown for
@@ -561,8 +564,8 @@ export function buildSequencePanel(handlers: Handlers): {
       const note = document.createElement('div');
       note.className = `info-bfile-note${bfileKnown.truncated ? ' info-bfile-note--capped' : ''}`;
       note.textContent = bfileKnown.truncated
-        ? `Capped at ${bfileKnown.count.toLocaleString()} - the b-file holds more. Raise the cap to fetch further.`
-        : `That is every term in the b-file. Raising the cap will not fetch more.`;
+        ? t('panel.bfile.capped', { n: fmtInt(bfileKnown.count) })
+        : t('panel.bfile.complete');
       info.appendChild(note);
     }
 

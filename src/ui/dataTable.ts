@@ -1,5 +1,6 @@
 import type { Sequence } from '../sequence/sequence';
 import { sequenceRows } from './exportData';
+import { t } from '../i18n/t';
 
 const MAX_ROWS = 500;
 
@@ -34,7 +35,7 @@ export function buildDataTable(): {
   head.className = 'data-head';
   const caption = document.createElement('span');
   caption.className = 'data-caption';
-  caption.textContent = 'No sequence loaded.';
+  caption.textContent = t('table.empty');
   const viewToggle = document.createElement('button');
   viewToggle.className = 'data-view-toggle';
   viewToggle.type = 'button';
@@ -50,18 +51,18 @@ export function buildDataTable(): {
   });
 
   function render(): void {
-    viewToggle.textContent = view === 'list' ? 'Show as a table' : 'Show as a list';
+    viewToggle.textContent = view === 'list' ? t('table.asTable') : t('table.asList');
     body.replaceChildren();
     if (!current) {
-      caption.textContent = 'No sequence loaded.';
+      caption.textContent = t('table.empty');
       return;
     }
     const total = current.terms.length;
     const rows = sequenceRows(current, MAX_ROWS);
     const offset = current.offset ?? 0;
     caption.textContent = total > MAX_ROWS
-      ? `${current.name} - first ${MAX_ROWS} of ${total} terms`
-      : `${current.name} - ${total} terms`;
+      ? t('table.captionFirst', { name: current.name, k: MAX_ROWS, n: total })
+      : t('table.caption', { name: current.name, n: total });
 
     if (view === 'list') {
       const p = document.createElement('p');
@@ -73,7 +74,7 @@ export function buildDataTable(): {
       p.textContent = rows.map((r) => r.term).join(', ');
       const note = document.createElement('p');
       note.className = 'data-list-note';
-      note.textContent = `Starting at n = ${offset}.`;
+      note.textContent = t('table.startingAt', { n: offset });
       body.append(p, note);
       return;
     }
