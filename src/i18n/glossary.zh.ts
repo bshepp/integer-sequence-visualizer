@@ -45,7 +45,7 @@ export const GLOSSARY_ZH: GlossaryEntry[] = [
   { en: 'switch rate', zh: '切换率', strict: true, note: 'Share of adjacent pairs that differ.' },
   { en: 'autocorrelation', zh: '自相关', strict: true, note: 'View name.' },
   { en: 'histogram', zh: '直方图', strict: true, note: 'View name.' },
-  { en: 'scatter', zh: '散点图', strict: true, note: 'View name.' },
+  { en: 'scatter', zh: '散点图', strict: false, note: 'View name; not strict because the verb "scatters" appears in prose.' },
   { en: 'Ulam spiral', zh: '乌拉姆螺旋', strict: true, note: 'View name; the standard Chinese rendering of Ulam.' },
   { en: 'turtle', zh: '海龟图', strict: false, note: 'Turtle graphics view.' },
   { en: 'polyarc', zh: '多弧曲线', strict: true, note: "NCurve's curve of arcs; view name 多弧曲线." },

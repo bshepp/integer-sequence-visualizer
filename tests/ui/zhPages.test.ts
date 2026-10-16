@@ -72,4 +72,22 @@ describe('the engine under zh', () => {
     expect(el.querySelector('.landing-strip-label')!.textContent).toMatch(/实例分析/);
     expect(el.querySelector('.landing-attribution')!.textContent).toContain('整数数列线上大全');
   });
+
+  it('renders the gallery essays and the About page in Chinese', async () => {
+    const { EXAMPLES } = await import('../../src/examples/entries');
+    for (const e of EXAMPLES) {
+      expect(e.title, e.id).toMatch(/[一-鿿]/);
+      expect(e.caption, e.id).toMatch(/[一-鿿]/);
+      expect(e.body.length, e.id).toBeGreaterThan(40);
+    }
+    const { buildAbout } = await import('../../src/ui/about');
+    const el = buildAbout({ onExamples() {}, onEngine() {} });
+    expect(el.querySelector('h1.about-title')!.textContent).toBe('关于 Ulam');
+    expect(el.textContent).toContain('整数数列线上大全');
+    expect(el.textContent).toContain('机器翻译');
+    expect([...el.querySelectorAll('h2')].map((h) => h.textContent)).toContain('参考文献');
+    // Citations are bibliographic and stay exactly as published.
+    expect(el.querySelector('.citation-text')!.textContent).toMatch(/Sloane/);
+    expect(el.querySelector('.citation-note')!.textContent).toMatch(/[一-鿿]/);
+  });
 });
