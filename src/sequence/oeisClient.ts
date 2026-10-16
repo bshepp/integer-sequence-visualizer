@@ -105,7 +105,14 @@ function parseIndexLine(line: string, zhIndex: boolean): OeisSearchHit | null {
 async function fetchIndexText(fetchFn: FetchLike): Promise<{ text: string; zh: boolean }> {
   if (currentLocale() === 'zh') {
     const res = await fetchFn(INDEX_ZH);
-    if (res.ok) return { text: await res.text(), zh: true };
+    if (res.ok) {
+      const text = await res.text();
+      // A host that answers a missing file with an HTML page and a 200 would
+      // otherwise yield an empty index and silent "no matches". A real zh
+      // index line has two tabs.
+      const first = text.slice(0, text.indexOf('\n') >>> 0);
+      if (first.split('\t').length === 3) return { text, zh: true };
+    }
   }
   const res = await fetchFn(INDEX_EN);
   if (!res.ok) throw new Error(t('oeis.indexFailed', { status: res.status }));

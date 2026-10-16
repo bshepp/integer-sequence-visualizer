@@ -436,7 +436,7 @@ export const en = {
   'about.section.build': 'How it was built',
   'about.thread.before': 'The thread: ',
   'about.repo.before': 'Source, MIT licensed: ',
-  'about.namesZh': 'Chinese sequence names on the Chinese page are machine translations (Claude Opus 5.5), not OEIS text; the English name is authoritative. They are licensed CC BY-SA 4.0 as well.',
+  'about.namesZh': 'On the Chinese page, sequence names marked as machine-translated come from Claude Opus 5.5 and are not OEIS text; the rest were translated by hand. The English name is authoritative in every case, and the Chinese names are licensed CC BY-SA 4.0 as well.',
 
   // Social card
   'og.subline': 'Left: an OEIS sequence. Right: the same terms, shuffled.',

@@ -53,16 +53,18 @@ fi
 aws s3 sync dist/ "s3://$BUCKET/" --exclude "$INDEX_KEY" --exclude "$INDEX_KEY_ZH" --only-show-errors
 
 echo "==> uploading pre-compressed search indexes"
+tmps=()
+trap 'rm -f "${tmps[@]}"' EXIT
 for key in "$INDEX_KEY" "$INDEX_KEY_ZH"; do
   [ -f "dist/$key" ] || { echo "   (no dist/$key; skipping)"; continue; }
   tmp=$(mktemp -t search-index.XXXXXX.gz)
+  tmps+=("$tmp")
   gzip -9 -c "dist/$key" > "$tmp"
   aws s3 cp "$tmp" "s3://$BUCKET/$key" \
     --content-encoding gzip \
     --content-type "text/plain; charset=utf-8" \
     --cache-control "public, max-age=86400" \
     --only-show-errors
-  rm -f "$tmp"
 done
 
 echo "==> invalidating CloudFront"

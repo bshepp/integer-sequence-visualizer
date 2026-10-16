@@ -184,3 +184,16 @@ describe('search under zh', () => {
     expect(p.nameZh).toBe('素数'); expect(p.nameZhSource).toBe('hand');
   });
 });
+
+describe('zh index fallback is about content, not only status', () => {
+  beforeEach(() => clearSearchIndexCache());
+  afterEach(() => { setLocaleForTests(null); clearSearchIndexCache(); });
+  it('treats an HTML page served with 200 as a missing zh index', async () => {
+    setLocaleForTests('zh');
+    const f = fakeFetch({
+      '/data/search-index.zh.txt': { text: '<!doctype html><html><body>404</body></html>\n' },
+      '/data/search-index.txt': { text: 'A000040\tThe prime numbers.\n' },
+    });
+    expect((await search('prime', f)).map((h) => h.aNumber)).toEqual(['A000040']);
+  });
+});

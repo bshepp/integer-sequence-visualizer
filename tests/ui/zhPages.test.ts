@@ -68,7 +68,7 @@ describe('the engine under zh', () => {
     const tags = [...el.querySelectorAll('.verdict')].map((e) => e.textContent);
     expect(tags.length).toBeGreaterThan(3);
     for (const tag of tags) expect(tag).toMatch(/[一-鿿]/);
-    expect(el.querySelector('.hero-counts-label')!.textContent).toBe('用这么多素数绘制');
+    expect(el.querySelector('.hero-counts-label')!.textContent).toBe('绘制');
     expect(el.querySelector('.landing-strip-label')!.textContent).toMatch(/实例分析/);
     expect(el.querySelector('.landing-attribution')!.textContent).toContain('整数数列线上大全');
   });

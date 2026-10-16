@@ -19,3 +19,9 @@ describe('deploy.sh', () => {
     expect(sh).toMatch(/"\/zh\/\*"/);
   });
 });
+
+describe('deploy.sh temp files', () => {
+  it('removes the compressed indexes even when an upload fails', () => {
+    expect(sh).toMatch(/trap '[^']*rm -f[^']*' EXIT/);
+  });
+});
