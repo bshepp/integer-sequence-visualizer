@@ -1,6 +1,7 @@
 import type { Sequence } from '../sequence/sequence';
 import { sequenceRows } from './exportData';
 import { t } from '../i18n/t';
+import { displayName } from '../i18n/names';
 
 const MAX_ROWS = 500;
 
@@ -61,8 +62,8 @@ export function buildDataTable(): {
     const rows = sequenceRows(current, MAX_ROWS);
     const offset = current.offset ?? 0;
     caption.textContent = total > MAX_ROWS
-      ? t('table.captionFirst', { name: current.name, k: MAX_ROWS, n: total })
-      : t('table.caption', { name: current.name, n: total });
+      ? t('table.captionFirst', { name: displayName(current), k: MAX_ROWS, n: total })
+      : t('table.caption', { name: displayName(current), n: total });
 
     if (view === 'list') {
       const p = document.createElement('p');

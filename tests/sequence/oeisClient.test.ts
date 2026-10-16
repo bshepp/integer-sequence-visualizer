@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { setLocaleForTests } from '../../src/i18n/locale';
 import {
   normalizeANumber,
   lookupById,
@@ -147,5 +148,39 @@ describe('search', () => {
     expect(hits).toEqual([
       { aNumber: 'A000045', name: 'Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.' },
     ]);
+  });
+});
+
+describe('search under zh', () => {
+  beforeEach(() => clearSearchIndexCache());
+  afterEach(() => { setLocaleForTests(null); clearSearchIndexCache(); });
+  const zhIndex = 'A000040\t素数\tThe prime numbers.\nA000045\t\tFibonacci numbers\n';
+  it('loads the zh index and matches either column', async () => {
+    setLocaleForTests('zh');
+    const f = fakeFetch({ '/data/search-index.zh.txt': { text: zhIndex } });
+    expect((await search('素数', f)).map((h) => h.aNumber)).toEqual(['A000040']);
+    expect((await search('prime', f)).map((h) => h.aNumber)).toEqual(['A000040']);
+    const fib = (await search('Fibonacci', f))[0]!;
+    expect(fib.nameZh).toBeUndefined();
+    expect((await search('素数', f))[0]!.nameZh).toBe('素数');
+  });
+  it('falls back to the English index when the zh one is missing', async () => {
+    setLocaleForTests('zh');
+    const f = fakeFetch({ '/data/search-index.txt': { text: 'A000040\tThe prime numbers.\n' } }); // zh → 404
+    expect((await search('prime', f)).map((h) => h.aNumber)).toEqual(['A000040']);
+    expect(f.calls).toEqual(['/data/search-index.zh.txt', '/data/search-index.txt']);
+  });
+  it('the English page never requests the zh index', async () => {
+    const f = fakeFetch({ '/data/search-index.txt': { text: 'A000040\tThe prime numbers.\n' } });
+    await search('prime', f);
+    expect(f.calls).toEqual(['/data/search-index.txt']);
+  });
+  it('lookupById carries a shard z field as a machine name and applies hand names', async () => {
+    setLocaleForTests('zh');
+    const f = fakeFetch({ '/data/seq/000.json': { json: { A000001: { n: 'Number of groups of order n.', d: '1,1,1', z: 'n 阶群的个数。' }, A000040: { n: 'The prime numbers.', d: '2,3,5', z: '质数' } } } });
+    const g = await lookupById('A000001', f);
+    expect(g.nameZh).toBe('n 阶群的个数。'); expect(g.nameZhSource).toBe('machine');
+    const p = await lookupById('A000040', f);
+    expect(p.nameZh).toBe('素数'); expect(p.nameZhSource).toBe('hand');
   });
 });

@@ -439,6 +439,11 @@ export const en = {
 
   // Social card
   'og.subline': 'Left: an OEIS sequence. Right: the same terms, shuffled.',
+
+  // Chinese OEIS names
+  'panel.mtMark': 'MT',
+  'panel.mtMarkTitle': 'Machine translation; the English OEIS name is authoritative.',
+  'panel.namesNote': 'Chinese names are this site\'s translations; the English OEIS name is authoritative.',
 } as const;
 
 export type Key = keyof typeof en;

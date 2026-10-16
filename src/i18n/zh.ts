@@ -438,4 +438,9 @@ export const zh: Record<Key, string> = {
 
   // Social card
   'og.subline': '左：一个 OEIS 数列。右：同样的各项，打乱顺序。',
+
+  // Chinese OEIS names
+  'panel.mtMark': '机译',
+  'panel.mtMarkTitle': '机器翻译，以英文原名为准。',
+  'panel.namesNote': '中文名称为本站翻译，以 OEIS 英文原名为准。',
 };

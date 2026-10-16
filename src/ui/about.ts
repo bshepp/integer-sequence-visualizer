@@ -169,8 +169,8 @@ export function buildAbout(opts: AboutOptions): HTMLElement {
   // two navigation actions, and grouping it with them implied it was a third
   // way to leave the page. Also keeps it clear of the initial focus target,
   // which is the first .page-nav-button.
-  if (opts.themeToggle) nav.append(opts.themeToggle);
   nav.append(buildLangSwitch());
+  if (opts.themeToggle) nav.append(opts.themeToggle);
 
   const body = document.createElement('div');
   body.className = 'about-body';

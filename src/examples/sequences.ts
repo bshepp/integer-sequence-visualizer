@@ -1,4 +1,5 @@
 import type { Sequence } from '../sequence/sequence';
+import { applyHandNames } from '../i18n/names';
 
 /**
  * Kolakoski (A000002): the sequence is its own run-length encoding.
@@ -92,7 +93,7 @@ export function norgard(n: number): bigint[] {
 }
 
 export function oeisSeq(aNumber: string, name: string, terms: bigint[]): Sequence {
-  return { terms, aNumber, name, offset: 0, source: 'oeis' };
+  return applyHandNames({ terms, aNumber, name, offset: 0, source: 'oeis' });
 }
 
 /**

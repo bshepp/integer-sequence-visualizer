@@ -90,4 +90,15 @@ describe('the engine under zh', () => {
     expect(el.querySelector('.citation-text')!.textContent).toMatch(/Sloane/);
     expect(el.querySelector('.citation-note')!.textContent).toMatch(/[一-鿿]/);
   });
+
+  it('shows the hero identity with its Chinese name and keeps citations English', async () => {
+    const { EXAMPLES } = await import('../../src/examples/entries');
+    const { displayName } = await import('../../src/i18n/names');
+    const { citationFor } = await import('../../src/ui/citation');
+    const hero = EXAMPLES[0]!.sequence;
+    expect(displayName(hero)).toMatch(/^素数 \(/);
+    const cite = citationFor({ seq: hero, vizName: '多弧曲线', url: 'https://ulam.briansheppard.com/zh/#seq=A000040', accessed: '2026-10-15' });
+    expect(cite).toContain('A000040 (The prime numbers');
+    expect(cite).not.toContain('素数');
+  });
 });

@@ -418,8 +418,8 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   // no theme toggle to hand over (tests, and any future embed).
   const nav = document.createElement('div');
   nav.className = 'landing-nav';
-  if (opts.themeToggle) nav.appendChild(opts.themeToggle);
   nav.appendChild(buildLangSwitch());
+  if (opts.themeToggle) nav.appendChild(opts.themeToggle);
   el.appendChild(nav);
   const feedback = buildFeedbackLink('landing-feedback');
 

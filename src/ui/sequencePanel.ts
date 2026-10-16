@@ -7,7 +7,8 @@ import { labelledControl } from './a11y';
 import type { Params } from '../viz/types';
 import { estimateFrameMs, bandFor, costMessage, type CostBand } from '../viz/renderCost';
 import { t } from '../i18n/t';
-import { fmtInt } from '../i18n/locale';
+import { fmtInt, currentLocale } from '../i18n/locale';
+import { displayName } from '../i18n/names';
 import type { Key } from '../i18n/en';
 
 interface Handlers {
@@ -161,7 +162,19 @@ export function buildSequencePanel(handlers: Handlers): {
           for (const hit of hits.slice(0, 12)) {
             const li = document.createElement('li');
             const a = document.createElement('button');
-            a.textContent = `${hit.aNumber} - ${hit.name}`;
+            if (hit.nameZh) {
+              // Two names do not fit one dropdown line: Chinese as the line,
+              // the A-number and English name smaller beneath it.
+              const zhLine = document.createElement('span');
+              zhLine.className = 'name-zh';
+              zhLine.textContent = hit.nameZh;
+              const enLine = document.createElement('span');
+              enLine.className = 'name-en';
+              enLine.textContent = `${hit.aNumber} · ${hit.name}`;
+              a.append(zhLine, enLine);
+            } else {
+              a.textContent = `${hit.aNumber} - ${hit.name}`;
+            }
             a.addEventListener('click', () => load(lookupById(hit.aNumber)));
             li.appendChild(a);
             results.appendChild(li);
@@ -487,6 +500,14 @@ export function buildSequencePanel(handlers: Handlers): {
   const info = document.createElement('div');
   info.className = 'info-card';
   el.appendChild(info);
+  if (currentLocale() === 'zh') {
+    // Said once, under the card, rather than on every name: the Chinese
+    // names are this site's, and the OEIS's English name is the identifier.
+    const note = document.createElement('p');
+    note.className = 'info-names-note';
+    note.textContent = t('panel.namesNote');
+    el.appendChild(note);
+  }
 
   // presets shelf
   el.appendChild(sectionLabel(t('panel.section.presets')));
@@ -571,7 +592,14 @@ export function buildSequencePanel(handlers: Handlers): {
 
     const name = document.createElement('div');
     name.className = 'info-name';
-    name.textContent = seq.name;
+    name.textContent = displayName(seq);
+    if (currentLocale() === 'zh' && seq.nameZh && seq.nameZhSource === 'machine') {
+      const mark = document.createElement('span');
+      mark.className = 'mt-mark';
+      mark.textContent = t('panel.mtMark');
+      mark.title = t('panel.mtMarkTitle');
+      name.appendChild(mark);
+    }
     info.appendChild(name);
   }
 

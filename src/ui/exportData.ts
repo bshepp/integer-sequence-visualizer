@@ -94,7 +94,7 @@ export function toJSON(seq: Sequence, rows: DataRow[], view?: ViewMeta): string 
   return JSON.stringify({
     attribution: attributionLine(seq),
     aNumber: seq.aNumber ?? null,
-    name: seq.name,
+    name: seq.name, // the English OEIS name; exports leave the site and stay language-neutral
     offset: seq.offset,
     source: seq.source,
     count: rows.length,

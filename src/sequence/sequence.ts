@@ -4,6 +4,9 @@ export interface Sequence {
   terms: bigint[];
   aNumber?: string;
   name: string;
+  /** Chinese name, when one exists: a reviewed hand translation or the machine index. */
+  nameZh?: string;
+  nameZhSource?: 'hand' | 'machine';
   offset: number;
   source: SequenceSource;
 }
