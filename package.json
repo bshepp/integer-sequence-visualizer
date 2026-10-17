@@ -12,6 +12,7 @@
     "build": "tsc --noEmit && vite build",
     "build:data": "node scripts/build-oeis-index.mjs",
     "review-sheet": "node scripts/review-sheet.mjs",
+    "translate-names": "node scripts/translate-names.mjs",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest"
   },
@@ -27,6 +28,7 @@
   },
   "homepage": "https://github.com/bshepp/integer-sequence-visualizer#readme",
   "devDependencies": {
+    "@anthropic-ai/sdk": "^0.135.0",
     "@types/node": "^26.1.2",
     "@types/three": "^0.186.0",
     "jsdom": "^29.1.1",
