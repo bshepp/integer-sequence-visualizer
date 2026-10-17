@@ -100,6 +100,7 @@ export const en = {
   'notice.minTerms': '{name} works best with at least {min} terms (loaded: {loaded}).',
   'error.render': 'Render failed: {msg}',
   'error.ensemble': 'Ensemble failed: {msg}',
+  'error.ensembleWorker': 'Ensemble worker failed to load.',
   'canvas.empty': 'Load a sequence to begin - try a preset on the left.',
   'canvas.drawingOff': 'Drawing is off.',
   'canvas.loadedNoDraw': '{n} terms loaded. The numbers, exports, statistics and sweeps all still work.',

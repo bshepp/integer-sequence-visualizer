@@ -99,6 +99,7 @@ export const zh: Record<Key, string> = {
   'notice.minTerms': '{name}至少需要 {min} 项才有意义（当前已加载 {loaded} 项）。',
   'error.render': '渲染失败：{msg}',
   'error.ensemble': '样本集计算失败：{msg}',
+  'error.ensembleWorker': '样本集计算线程加载失败。',
   'canvas.empty': '加载一个数列开始——试试左侧的预设。',
   'canvas.drawingOff': '绘制已关闭。',
   'canvas.loadedNoDraw': '已加载 {n} 项。数字、导出、统计量和参数扫描照常可用。',

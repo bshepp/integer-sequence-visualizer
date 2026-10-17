@@ -3,6 +3,7 @@ import { runEnsemble, startEnsembleWorker, type EnsembleJob } from '../../src/nu
 import { SequenceView, type Sequence } from '../../src/sequence/sequence';
 import { shouldUseLogScale, computeHistogram } from '../../src/viz/histogram';
 import { bandAt, type Bands } from '../../src/nullmodel/bands';
+import { setLocaleForTests } from '../../src/i18n/locale';
 
 // The 90% level is exactly the old flat 5-95 band, so these regression
 // assertions keep the precise meaning they were written with.
@@ -174,5 +175,15 @@ describe('startEnsembleWorker', () => {
     startEnsembleWorker(job(), { onProgress: () => {}, onResult: () => {}, onError });
     FakeWorker.last!.onerror!({});
     expect(onError).toHaveBeenCalledWith('Ensemble worker failed to load.');
+  });
+
+  it('gives the fallback in Chinese on the Chinese page', () => {
+    vi.stubGlobal('Worker', FakeWorker);
+    setLocaleForTests('zh');
+    const onError = vi.fn();
+    startEnsembleWorker(job(), { onProgress: () => {}, onResult: () => {}, onError });
+    FakeWorker.last!.onerror!({});
+    setLocaleForTests(null);
+    expect(onError).toHaveBeenCalledWith('样本集计算线程加载失败。');
   });
 });

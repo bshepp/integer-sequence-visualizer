@@ -22,8 +22,16 @@ export function buildLangSwitch(): HTMLAnchorElement {
   a.setAttribute('lang', other === 'zh' ? 'zh-CN' : 'en');
   a.setAttribute('hreflang', other === 'zh' ? 'zh-CN' : 'en');
   const refresh = () => a.setAttribute('href', otherLocaleHref(location.hash));
+  // Pages are rebuilt on navigation, so a link that was mounted and has since
+  // been removed drops its window listener rather than outliving its page.
+  let mounted = false;
+  const onHash = () => {
+    if (a.isConnected) mounted = true;
+    else if (mounted) { window.removeEventListener('hashchange', onHash); return; }
+    refresh();
+  };
   refresh();
-  window.addEventListener('hashchange', refresh);
+  window.addEventListener('hashchange', onHash);
   a.addEventListener('click', refresh);
   return a;
 }

@@ -35,4 +35,16 @@ describe('buildLangSwitch', () => {
     a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     expect(a.getAttribute('href')).toBe('/zh/#about');
   });
+  it('stops listening for hash changes once its page is torn down', () => {
+    const a = buildLangSwitch();
+    document.body.append(a);
+    location.hash = '#x';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(a.getAttribute('href')).toBe('/zh/#x');
+    a.remove();
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    location.hash = '#y';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(a.getAttribute('href')).toBe('/zh/#x');
+  });
 });
