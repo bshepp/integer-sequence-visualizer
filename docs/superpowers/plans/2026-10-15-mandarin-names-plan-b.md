@@ -49,11 +49,11 @@
 - `priceQuote(inputTokens, requests, outPerNameEstimate): { input_usd, output_usd_estimate, total_usd_estimate }` at Batch prices.
 - `main(argv, deps)` where `deps = { client, fs, now, log }` so the test injects a fake client exposing `messages.countTokens`, `messages.batches.create/retrieve/results`.
 
-- [ ] **Step 1: Install the SDK**
+- [x] **Step 1: Install the SDK**
 
 Run: `npm i -D @anthropic-ai/sdk` and check `node -e "import('@anthropic-ai/sdk').then(m=>console.log(typeof m.default))"` prints `function`.
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```ts
 import { describe, it, expect } from 'vitest';
@@ -106,7 +106,7 @@ describe('price quote', () => {
 Run: `npx vitest run tests/scripts/translate-names.test.ts`
 Expected: FAIL, module missing.
 
-- [ ] **Step 3: Write the script**
+- [x] **Step 3: Write the script**
 
 Skeleton (fill every function per the interfaces above):
 
@@ -159,12 +159,12 @@ export function requestFor(items, glossaryText, i) {
 - `--collect`: for each batch id not yet collected, `retrieve`; if `ended`, iterate `results()`, `parseResult` each against the request items (persist request items per batch in `batches.json` so collect can align after a restart), append ok entries to the cache, list errors with `custom_id`; print `usage` totals and cost from usage.
 - Glossary text is read from `src/i18n/glossary.zh.ts` by the same tolerant parser Plan A's review sheet uses (import it from `scripts/review-sheet.mjs`).
 
-- [ ] **Step 4: Run the tests**
+- [x] **Step 4: Run the tests**
 
 Run: `npx vitest run tests/scripts/translate-names.test.ts && node scripts/translate-names.mjs --help`
 Expected: PASS; help prints the five subcommands and the cache path.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/translate-names.mjs tests/scripts/translate-names.test.ts package.json package-lock.json
