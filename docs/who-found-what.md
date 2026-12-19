@@ -98,6 +98,7 @@ else yet.
 |---|---|---|
 | **A000464's pentagram is half sequence, half protractor** ([write-up](pentagram-answer.md)) | Brian, 9 August, noticing it drew a pentagram in both the real and the null panel: *"find out if the pentagram in A000464 is real"* | Claude |
 | **Line shape cannot manufacture structure** ([write-up](line-shape-answer.md)) | Brian, 7 August, while asking for render controls: *"would line shape make a difference?"* | Claude, who turned it into a measurement of swept area against shuffling |
+| **On a pairwise grid, the sampling stride can delete a pattern or invent one** ([draft write-up](grid-aliasing-answer.md)) | Brian, overnight on 16-17 October 2026, after George Whale posted NGrid to SeqFan: *"let's build the renderer-perturbing null model"* | Claude, overnight, as a comparison of point-sampling against averaging. NGrid itself was not tested. Claude's check on 19 December 2026 found the draft's ratio does not isolate aliasing; see below |
 | **Kolakoski's longest run never exceeds 2** | Brian, 6 August: *"there is a spiral in A000002 … I can only see it when I animate it"* | Claude. Its first claim, that adjacent terms differ about two-thirds of the time, was retracted on 13 August: every step-preserving surrogate returns the same value, so it could not fail. The run length replaced it |
 | **The primes picture is a picture of prime gaps** | The polyarc settings first appear in the record in a link Brian sent on 13 August | Claude devised the residue-step statistic and found that reordering the gaps reproduces it exactly |
 | **That separation widens with more terms** | Claude predicted the comparison would weaken with more terms. Brian told it to measure at 10,000 | Claude. The prediction was wrong: 5.0% at 58 terms, 11.2% at 10,000, against about 50% shuffled |
@@ -253,6 +254,16 @@ Collected here because most of these were stated confidently first.
   renderer's default next-digit tilt was left on, so four panels were quietly
   three-dimensional. Both found by looking at the picture; the sheet was redone
   with the segment version beside it.
+- **The grid-aliasing draft** (17 October 2026), errors found when the
+  tables were rerun on 19 December before the draft was published. It called
+  the primes at modulus 360 "the clearest case of invention" when the two
+  samplers agree there and the measure is only rising with scale. It read the
+  renderer-to-null ratio as evidence of aliasing, though the averaged render
+  moves the measure about as much. It said averaging "cannot delete a field
+  into uniform grey", which A000464 mod 36 does at two resolutions. And its
+  A000464 row could not be reproduced from any term list in the repo or the
+  b-file; the row now shows what the b-file gives. It also called 0.500 "the
+  maximum a field can score" on a scale whose maximum is 1.
 
 ## What Brian decided
 

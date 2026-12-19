@@ -166,6 +166,11 @@ Two limitations follow directly from this approach, both by design:
   - measured: no, by two to three orders of magnitude.
 - Is the A000464 pentagram real? [`docs/pentagram-answer.md`](docs/pentagram-answer.md)
   - the closed figure is; the five points are the protractor.
+- Is the pattern in the sequence, or in the resolution?
+  [`docs/grid-aliasing-answer.md`](docs/grid-aliasing-answer.md) - a draft:
+  on a pairwise grid one sampling stride deletes the field and another
+  invents a checkerboard. Design note:
+  [`docs/superpowers/specs/2026-10-17-renderer-null-model-design.md`](docs/superpowers/specs/2026-10-17-renderer-null-model-design.md)
 - What the site believed and then measured:
   [`docs/measurement-log.md`](docs/measurement-log.md) - including the
   predictions that turned out wrong, which are most of them.
