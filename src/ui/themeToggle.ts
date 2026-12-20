@@ -1,4 +1,5 @@
 import { setCanvasTheme, type ThemeName } from '../viz/theme';
+import { t } from '../i18n/t';
 
 const KEY = 'ulam-theme';
 
@@ -39,8 +40,8 @@ export function buildThemeToggle(onChange: (t: ThemeName) => void): { el: HTMLEl
     const now = currentTheme();
     // Labelled with the destination rather than the current state: a button
     // reading "Light" while the page is light is genuinely ambiguous.
-    el.textContent = now === 'light' ? 'Dark' : 'Light';
-    el.setAttribute('aria-label', `Switch to the ${now === 'light' ? 'dark' : 'light'} theme`);
+    el.textContent = now === 'light' ? t('theme.dark') : t('theme.light');
+    el.setAttribute('aria-label', now === 'light' ? t('theme.toDark') : t('theme.toLight'));
   }
 
   el.addEventListener('click', () => {

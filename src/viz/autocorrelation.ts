@@ -4,6 +4,7 @@ import type { Params, Size, Visualizer } from './types';
 import { shouldUseLogScale, overrideFromParams } from './histogram';
 import { strokeColorAt, styleFromParams } from './style';
 import { canvasTheme } from './theme';
+import { t } from '../i18n/t';
 
 const MARGIN = 28;
 
@@ -42,15 +43,15 @@ const LOG_SUFFIX = ' (log-magnitude scale - terms exceed float64-safe range)';
 
 export const autocorrViz: Visualizer = {
   id: 'autocorr',
-  name: 'Autocorrelation',
+  name: t('viz.autocorr.name'),
   family: 'stats',
   minTerms: 8,
   explain: {
-    short: 'How strongly the sequence resembles itself shifted by k places.',
-    long: 'For each lag k, correlates the sequence against a copy of itself displaced by k. Peaks indicate periodicity or near-periodicity at that spacing. This is a pure ordering statistic, so a permutation null destroys it completely -- a real sequence whose autocorrelation stays outside the null band at some lag has genuine repeating structure at that spacing.',
+    short: t('viz.autocorr.short'),
+    long: t('viz.autocorr.long'),
   },
   params: [
-    { kind: 'number', id: 'maxLag', label: 'Max lag', default: 32, min: 4, max: 200, step: 1 },
+    { kind: 'number', id: 'maxLag', label: t('viz.autocorr.param.maxLag'), default: 32, min: 4, max: 200, step: 1 },
   ],
   statistics(seq: SequenceView, params: Params) {
     const maxLag = Math.min(Number(params.maxLag), seq.length - 2);

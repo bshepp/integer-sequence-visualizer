@@ -49,11 +49,11 @@
 - `priceQuote(inputTokens, requests, outPerNameEstimate): { input_usd, output_usd_estimate, total_usd_estimate }` at Batch prices.
 - `main(argv, deps)` where `deps = { client, fs, now, log }` so the test injects a fake client exposing `messages.countTokens`, `messages.batches.create/retrieve/results`.
 
-- [ ] **Step 1: Install the SDK**
+- [x] **Step 1: Install the SDK**
 
 Run: `npm i -D @anthropic-ai/sdk` and check `node -e "import('@anthropic-ai/sdk').then(m=>console.log(typeof m.default))"` prints `function`.
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```ts
 import { describe, it, expect } from 'vitest';
@@ -106,7 +106,7 @@ describe('price quote', () => {
 Run: `npx vitest run tests/scripts/translate-names.test.ts`
 Expected: FAIL, module missing.
 
-- [ ] **Step 3: Write the script**
+- [x] **Step 3: Write the script**
 
 Skeleton (fill every function per the interfaces above):
 
@@ -159,12 +159,12 @@ export function requestFor(items, glossaryText, i) {
 - `--collect`: for each batch id not yet collected, `retrieve`; if `ended`, iterate `results()`, `parseResult` each against the request items (persist request items per batch in `batches.json` so collect can align after a restart), append ok entries to the cache, list errors with `custom_id`; print `usage` totals and cost from usage.
 - Glossary text is read from `src/i18n/glossary.zh.ts` by the same tolerant parser Plan A's review sheet uses (import it from `scripts/review-sheet.mjs`).
 
-- [ ] **Step 4: Run the tests**
+- [x] **Step 4: Run the tests**
 
 Run: `npx vitest run tests/scripts/translate-names.test.ts && node scripts/translate-names.mjs --help`
 Expected: PASS; help prints the five subcommands and the cache path.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/translate-names.mjs tests/scripts/translate-names.test.ts package.json package-lock.json
@@ -175,10 +175,16 @@ git commit -m "feat(data): Opus 5.5 batch translator for OEIS names with dry-run
 
 ### Task 2: Dry run and the real quote (any day; free)
 
-- [ ] **Step 1:** `npm run build:data` if `public/data/search-index.txt` is older than a day, so the quote covers today's names.
-- [ ] **Step 2:** Confirm credentials without printing them: `ant auth status` or `node -e "console.log(Boolean(process.env.ANTHROPIC_API_KEY))"`.
-- [ ] **Step 3:** `npm run translate-names -- --dry-run` and report to Brian: request count, exact input tokens, input dollars, output estimate, total estimate, and the date he said the run may happen.
+- [x] **Step 1:** `npm run build:data` if `public/data/search-index.txt` is older than a day, so the quote covers today's names.
+- [x] **Step 2:** Confirm credentials without printing them: `ant auth status` or `node -e "console.log(Boolean(process.env.ANTHROPIC_API_KEY))"`.
+- [x] **Step 3:** `npm run translate-names -- --dry-run` and report to Brian: request count, exact input tokens, input dollars, output estimate, total estimate, and the date he said the run may happen.
 - [ ] **Step 4:** Wait for his go. Nothing else in this plan runs until he gives it, and not before 2026-10-22.
+
+**Result, 2026-12-19.** Index rebuilt that day: 403,499 names, none cached, 4,035 requests of up to 100.
+24,206,962 input tokens counted by the API, $48.41 at Batch prices ($2 per MTok; the script's price
+constants were checked against the pricing page the same day). Output estimate at 40 tokens per name:
+$161.40, unmeasured until the pilot. Total estimate: $209.81. Glossary: 49 terms. Nothing was submitted;
+Brian has not given the go and the run is still held on cost.
 
 ### Task 3: Pilot (on or after 2026-10-22, on Brian's go)
 

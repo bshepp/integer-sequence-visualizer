@@ -1,3 +1,5 @@
+import { t } from '../i18n/t';
+import { en } from '../i18n/en';
 /**
  * The one feedback link, used on all three pages.
  *
@@ -14,7 +16,7 @@
  */
 const ISSUES_URL = 'https://github.com/bshepp/integer-sequence-visualizer/issues/new';
 
-export const FEEDBACK_LABEL = 'Report a problem or make a suggestion';
+export const FEEDBACK_LABEL = en['feedback.label'];
 
 export function buildFeedbackLink(className = 'feedback-link'): HTMLAnchorElement {
   const a = document.createElement('a');
@@ -22,6 +24,6 @@ export function buildFeedbackLink(className = 'feedback-link'): HTMLAnchorElemen
   a.href = ISSUES_URL;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
-  a.textContent = FEEDBACK_LABEL;
+  a.textContent = t('feedback.label');
   return a;
 }

@@ -1,0 +1,6 @@
+# Files run directly by node or bash keep LF on every checkout: a CR after a
+# shebang breaks both, and Vitest cannot import an .mjs whose first line ends
+# in one.
+*.mjs text eol=lf
+*.sh text eol=lf
+*.py text eol=lf

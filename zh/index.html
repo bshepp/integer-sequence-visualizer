@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ulam - 图中哪一部分才是数列？</title>
+    <meta name="description" content="绘制 OEIS 整数数列，然后测量图中有多少来自数字本身，有多少来自绘制方式。" />
+
+    <!-- The same page as /, under another locale: <html lang> is what the app
+         reads to pick its strings. Both pages name each other for search engines. -->
+    <link rel="alternate" hreflang="en" href="https://ulam.briansheppard.com/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://ulam.briansheppard.com/zh/" />
+    <link rel="alternate" hreflang="x-default" href="https://ulam.briansheppard.com/" />
+
+    <!-- SVG first: any browser that understands it gets the sharp one at every
+         size. The 32px PNG is the fallback for those that do not. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#14161a" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ulam" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Ulam - 图中哪一部分才是数列？" />
+    <meta property="og:description" content="你看到的每一个图案都确实存在。问题在于它属于数列还是属于绘制方式——所以把两者并排看。" />
+    <meta property="og:url" content="https://ulam.briansheppard.com/zh/" />
+    <meta property="og:image" content="https://ulam.briansheppard.com/zh/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="一个整数数列被画成紧凑的折叠路径，旁边是同样各项打乱后的图，散开成一片。" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ulam - 图中哪一部分才是数列？" />
+    <meta name="twitter:description" content="绘制 OEIS 数列，然后测量图中有多少来自数字本身，有多少来自技法。" />
+    <meta name="twitter:image" content="https://ulam.briansheppard.com/zh/og-card.png" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

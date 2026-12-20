@@ -10,6 +10,9 @@ set -euo pipefail
 BUCKET=ulam-briansheppard-com
 DISTRIBUTION=E24RI80DXLMTA4
 INDEX_KEY=data/search-index.txt
+# The Chinese page's index (A-number, Chinese name, English name). Absent until
+# the names pipeline has run; the upload loop below skips it then.
+INDEX_KEY_ZH=data/search-index.zh.txt
 
 # The OG card is a stored PNG while the landing hero is a live render, so the
 # two drift apart whenever the hero gallery entry changes. Regenerating needs
@@ -47,17 +50,22 @@ if grep -rlE "OrbitControls|THREE\." dist/ > /dev/null; then
   echo "refusing to deploy: three.js reached dist/ (the 3D tool is dev-only)" >&2
   exit 1
 fi
-aws s3 sync dist/ "s3://$BUCKET/" --exclude "$INDEX_KEY" --only-show-errors
+aws s3 sync dist/ "s3://$BUCKET/" --exclude "$INDEX_KEY" --exclude "$INDEX_KEY_ZH" --only-show-errors
 
-echo "==> uploading pre-compressed search index"
-tmp=$(mktemp -t search-index.XXXXXX.gz)
-trap 'rm -f "$tmp"' EXIT
-gzip -9 -c "dist/$INDEX_KEY" > "$tmp"
-aws s3 cp "$tmp" "s3://$BUCKET/$INDEX_KEY" \
-  --content-encoding gzip \
-  --content-type "text/plain; charset=utf-8" \
-  --cache-control "public, max-age=86400" \
-  --only-show-errors
+echo "==> uploading pre-compressed search indexes"
+tmps=()
+trap 'rm -f "${tmps[@]}"' EXIT
+for key in "$INDEX_KEY" "$INDEX_KEY_ZH"; do
+  [ -f "dist/$key" ] || { echo "   (no dist/$key; skipping)"; continue; }
+  tmp=$(mktemp -t search-index.XXXXXX.gz)
+  tmps+=("$tmp")
+  gzip -9 -c "dist/$key" > "$tmp"
+  aws s3 cp "$tmp" "s3://$BUCKET/$key" \
+    --content-encoding gzip \
+    --content-type "text/plain; charset=utf-8" \
+    --cache-control "public, max-age=86400" \
+    --only-show-errors
+done
 
 echo "==> invalidating CloudFront"
 # MSYS_NO_PATHCONV stops Git Bash on Windows from rewriting the leading-slash
@@ -69,7 +77,7 @@ echo "==> invalidating CloudFront"
 # metadata) stayed served stale from cache until it happened to expire.
 MSYS_NO_PATHCONV=1 aws cloudfront create-invalidation \
   --distribution-id "$DISTRIBUTION" \
-  --paths "/" "/index.html" "/$INDEX_KEY" "/data/*" \
+  --paths "/" "/index.html" "/zh/" "/zh/index.html" "/zh/*" "/$INDEX_KEY" "/$INDEX_KEY_ZH" "/data/*" \
   --query "Invalidation.Id" --output text
 
 echo "==> done: https://ulam.briansheppard.com/"

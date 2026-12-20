@@ -5,6 +5,8 @@ import type { Bands } from '../nullmodel/bands';
 import type { Size, Visualizer } from '../viz/types';
 import { minMax } from '../viz/mathUtils';
 import { canvasTheme } from '../viz/theme';
+import { t } from '../i18n/t';
+import type { Key } from '../i18n/en';
 
 export type ComparisonMode = 'off' | 'side' | 'over' | 'flip' | 'ensemble';
 
@@ -53,11 +55,11 @@ export function isDegenerateBand(band: Bands, epsilon = 1e-9): boolean {
 // which - the single most important graphic in the app was unlabelled.
 function drawLegend(ctx: CanvasRenderingContext2D, band: Bands, left: number, top: number): void {
   const items: Array<{ swatch: string; dashed?: boolean; label: string }> = [
-    { swatch: canvasTheme().real, label: 'real sequence' },
-    { swatch: canvasTheme().muted, dashed: true, label: 'null median' },
+    { swatch: canvasTheme().real, label: t('cmp.legend.real') },
+    { swatch: canvasTheme().muted, dashed: true, label: t('cmp.legend.median') },
     ...band.levels.map((l, i) => ({
       swatch: canvasTheme().band(i),
-      label: `${l.pct}% of nulls`,
+      label: t('cmp.legend.pct', { pct: l.pct }),
     })),
   ];
   ctx.font = '11px system-ui';
@@ -151,7 +153,7 @@ export function drawEnsembleChart(
       // A couple of px shy of top + MARGIN (where the plot area/band fill
       // begins) so the caption can't crowd the plot when several stat panels
       // share the canvas height.
-      ctx.fillText('band has zero width - this surrogate cannot change this statistic', MARGIN, top + MARGIN - 4);
+      ctx.fillText(t('cmp.bandZero'), MARGIN, top + MARGIN - 4);
     }
   });
 }
@@ -168,7 +170,8 @@ export function buildComparisonBar(
     sel.className = cls;
     for (const o of options) {
       const opt = document.createElement('option');
-      opt.value = opt.textContent = o;
+      opt.value = o;
+      opt.textContent = cls === 'surrogate-select' ? t(`null.${o}.name` as Key) : t(`cmp.opt.${o}` as Key);
       sel.appendChild(opt);
     }
     sel.value = value;
@@ -204,7 +207,7 @@ export function buildComparisonBar(
   // it is only ever *invoked* after all of them exist.
   function syncMode(): void {
     const off = state.mode === 'off';
-    nullToggle.textContent = off ? 'Null model: off' : 'Null model: on';
+    nullToggle.textContent = off ? t('cmp.off') : t('cmp.on');
     nullToggle.classList.toggle('null-toggle--on', !off);
     nullToggle.setAttribute('aria-pressed', String(!off));
     surrSel.disabled = off;
@@ -213,9 +216,9 @@ export function buildComparisonBar(
     // A permutation and a difference surrogate really are reshuffles; a
     // matched one invents new numbers, and calling that a shuffle would
     // misdescribe what the button does.
-    reshuffleBtn.textContent = state.surrogate === 'matched' ? 'Redraw' : 'Reshuffle';
+    reshuffleBtn.textContent = state.surrogate === 'matched' ? t('cmp.redraw') : t('cmp.reshuffle');
     nInput.disabled = state.mode !== 'ensemble';
-    surrSel.title = off ? 'Choose a comparison mode to use a null model' : '';
+    surrSel.title = off ? t('cmp.chooseMode') : '';
     flipBtn.hidden = state.mode !== 'flip';
     // 'flip' renders the real sequence first, so without this the mode looks
     // identical to 'off' until the button is found. Emphasising and focusing
@@ -256,8 +259,7 @@ export function buildComparisonBar(
     (v) => { state.surrogate = v as SurrogateType; syncMode(); });
   const seedInput = mkNumber('seed-input', state.seed, 0, 2 ** 31, (v) => { state.seed = v; });
   seedInput.title =
-    'Which random draw to use. The same seed always produces the same null model, '
-    + 'so a shared link reproduces this exact picture.';
+    t('cmp.seedTitle');
   const nInput = mkNumber('n-input', state.ensembleN, 1, 1000, (v) => { state.ensembleN = v; });
 
   // A single surrogate is one sample. Judging a sequence against one draw is
@@ -267,10 +269,9 @@ export function buildComparisonBar(
   const reshuffleBtn = document.createElement('button');
   reshuffleBtn.className = 'reshuffle-button';
   reshuffleBtn.type = 'button';
-  reshuffleBtn.textContent = 'Reshuffle';
+  reshuffleBtn.textContent = t('cmp.reshuffle');
   reshuffleBtn.title =
-    'Draw a different null model from the same sequence. Advances the seed, so the '
-    + 'new picture is just as reproducible as the old one.';
+    t('cmp.reshuffleTitle');
   reshuffleBtn.addEventListener('click', () => {
     // Wraps rather than climbing forever: the seed is bounded by the input.
     state.seed = (state.seed + 1) % 2 ** 31;
@@ -280,7 +281,7 @@ export function buildComparisonBar(
 
   const flipBtn = document.createElement('button');
   flipBtn.className = 'flip-button';
-  flipBtn.textContent = 'Flip real / surrogate';
+  flipBtn.textContent = t('cmp.flip');
   flipBtn.hidden = state.mode !== 'flip';
   flipBtn.addEventListener('click', () => { state.showSurrogate = !state.showSurrogate; onChange(); });
 
@@ -302,11 +303,11 @@ export function buildComparisonBar(
 
   el.append(
     nullToggle,
-    field('showing', modeSel),
-    field('null:', surrSel),
-    field('seed', seedInput),
+    field(t('cmp.field.showing'), modeSel),
+    field(t('cmp.field.null'), surrSel),
+    field(t('cmp.field.seed'), seedInput),
     reshuffleBtn,
-    field('N', nInput),
+    field(t('cmp.field.n'), nInput),
     flipBtn,
   );
 

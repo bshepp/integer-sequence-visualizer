@@ -2,6 +2,7 @@ import type { SequenceView } from '../sequence/sequence';
 import type { Hit } from '../viz/hit';
 import { permutationWithMap, type SurrogateType } from '../nullmodel/surrogates';
 import { canvasTheme } from '../viz/theme';
+import { t } from '../i18n/t';
 
 /**
  * Human-readable description of what is under the cursor.
@@ -17,14 +18,14 @@ export function describeHit(hit: Hit, seq: SequenceView): string {
     case 'digit': {
       const digits = seq.digits(hit.index);
       const d = digits[hit.digitPos];
-      return `n = ${hit.index}   a(n) = ${seq.term(hit.index).toString()}   digit ${hit.digitPos + 1} of ${digits.length}${d === undefined ? '' : ` = ${d}`}`;
+      return `n = ${hit.index}   a(n) = ${seq.term(hit.index).toString()}   ${t('readout.digit', { k: hit.digitPos + 1, n: digits.length })}${d === undefined ? '' : ` = ${d}`}`;
     }
     case 'bin': {
       const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toPrecision(4));
-      return `${hit.count} value${hit.count === 1 ? '' : 's'} in [${fmt(hit.lo)}, ${fmt(hit.hi)})`;
+      return hit.count === 1 ? t('readout.bin.one', { lo: fmt(hit.lo), hi: fmt(hit.hi) }) : t('readout.bin.many', { n: hit.count, lo: fmt(hit.lo), hi: fmt(hit.hi) });
     }
     case 'lag':
-      return `lag ${hit.lag}`;
+      return t('readout.lag', { lag: hit.lag });
   }
 }
 

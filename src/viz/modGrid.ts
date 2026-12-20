@@ -2,6 +2,7 @@ import type { SequenceView } from '../sequence/sequence';
 import type { Params, Size, Visualizer } from './types';
 import { strokeColorAt, styleFromParams } from './style';
 import { canvasTheme } from './theme';
+import { t } from '../i18n/t';
 
 /** The one layout render(), position() and locate() all agree on. */
 function layout(n: number, params: Params, size: Size) {
@@ -17,16 +18,16 @@ function layout(n: number, params: Params, size: Size) {
 
 export const modGridViz: Visualizer = {
   id: 'modgrid',
-  name: 'Mod-N grid',
+  name: t('viz.modgrid.name'),
   family: 'grid',
   minTerms: 4,
   explain: {
-    short: 'Terms in reading order, coloured by their remainder mod N.',
-    long: 'A simple row-major grid, each cell coloured by the term remainder modulo N. Vertical stripes appear when the sequence has period dividing the column count, diagonal stripes when the period and column count are close but unequal. Because the layout is index-driven, a permutation null occupies the same cells with different colours -- so any surviving stripe is a real periodicity, not a grid artifact.',
+    short: t('viz.modgrid.short'),
+    long: t('viz.modgrid.long'),
   },
   params: [
-    { kind: 'number', id: 'modulus', label: 'Modulus', default: 10, min: 2, max: 64, step: 1 },
-    { kind: 'number', id: 'columns', label: 'Columns', default: 20, min: 4, max: 100, step: 1 },
+    { kind: 'number', id: 'modulus', label: t('viz.modgrid.param.modulus'), default: 10, min: 2, max: 64, step: 1 },
+    { kind: 'number', id: 'columns', label: t('viz.modgrid.param.columns'), default: 20, min: 4, max: 100, step: 1 },
   ],
   render(seq: SequenceView, params: Params, ctx: CanvasRenderingContext2D, size: Size) {
     const m = Number(params.modulus);

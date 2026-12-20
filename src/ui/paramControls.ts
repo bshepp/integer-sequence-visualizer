@@ -1,5 +1,6 @@
 import type { ParamSpec, ParamValue, Params } from '../viz/types';
 import { mulberry32 } from '../nullmodel/rng';
+import { t } from '../i18n/t';
 
 /**
  * A fresh draw for every numeric parameter of the current view.
@@ -97,7 +98,7 @@ export function buildParamControls(
         b.type = 'button';
         b.className = `param-step param-step--${dir < 0 ? 'down' : 'up'}`;
         b.textContent = dir < 0 ? '−' : '+';
-        b.setAttribute('aria-label', `${dir < 0 ? 'Decrease' : 'Increase'} ${spec.label} by ${spec.step}`);
+        b.setAttribute('aria-label', t(dir < 0 ? 'param.decrease' : 'param.increase', { label: spec.label, step: spec.step }));
         b.addEventListener('click', () => apply(clamp(Number(input.value) + dir * spec.step)));
         return b;
       };
@@ -116,7 +117,8 @@ export function buildParamControls(
       sel.id = id;
       for (const opt of spec.options) {
         const o = document.createElement('option');
-        o.value = o.textContent = opt;
+        o.value = opt;
+        o.textContent = spec.optionLabels?.[opt] ?? opt;
         sel.appendChild(o);
       }
       sel.value = String(values[spec.id] ?? spec.default);
@@ -141,8 +143,8 @@ export function buildParamControls(
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'randomise-params';
-    b.textContent = 'Random';
-    b.title = 'Draw new values for every numeric parameter of this view';
+    b.textContent = t('param.random');
+    b.title = t('param.randomTitle');
     b.addEventListener('click', onRandomise);
     wrap.appendChild(b);
   }

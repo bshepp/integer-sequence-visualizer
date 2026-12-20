@@ -4,6 +4,7 @@ import { percentileBands, type Bands } from './bands';
 import { getVisualizer } from '../viz/registry';
 import { registerAll } from '../viz/all';
 import type { Params } from '../viz/types';
+import { t } from '../i18n/t';
 
 registerAll();
 
@@ -61,7 +62,7 @@ export function startEnsembleWorker(
 ): { cancel(): void } {
   const worker = new Worker(new URL('./ensembleWorker.ts', import.meta.url), { type: 'module' });
   worker.onerror = (e) => {
-    handlers.onError(e.message || 'Ensemble worker failed to load.');
+    handlers.onError(e.message || t('error.ensembleWorker'));
     worker.terminate();
   };
   worker.onmessage = (e: MessageEvent<EnsembleMessage>) => {

@@ -39,6 +39,7 @@ import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -54,12 +55,16 @@ const MAX_UNCAPPED_BYTES = 120 * 1024 * 1024; // ~120 MB "size control" threshol
 const TERMS_CAP_WHEN_OVERSIZED = 80;
 
 function parseArgs(argv) {
-  const args = { force: false, fromCache: null };
+  const args = { force: false, fromCache: null, namesZh: null, namesZhModel: 'claude-opus-5-5' };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--force') args.force = true;
     else if (argv[i] === '--from-cache') args.fromCache = argv[++i] ?? null;
+    else if (argv[i] === '--names-zh') args.namesZh = argv[++i] ?? null;
+    else if (argv[i] === '--names-zh-model') args.namesZhModel = argv[++i] ?? args.namesZhModel;
     else if (argv[i] === '--help' || argv[i] === '-h') {
-      console.log('Usage: node scripts/build-oeis-index.mjs [--force] [--from-cache <dir>]');
+      console.log('Usage: node scripts/build-oeis-index.mjs [--force] [--from-cache <dir>] [--names-zh <cache.jsonl>] [--names-zh-model <id>]');
+      console.log('  --names-zh: a JSONL cache of {"a","en","zh"} records (scripts/translate-names.mjs writes it).');
+      console.log('              With it, search-index.zh.txt, shard "z" fields and meta.names_zh are emitted too.');
       process.exit(0);
     }
   }
@@ -153,14 +158,61 @@ function capTerms(termsCsv, cap) {
   return parts.length > cap ? parts.slice(0, cap).join(',') : termsCsv;
 }
 
-// Groups nameMap/dataMap into { shard -> { aNumber -> { n, d } } }.
-function buildShards(nameMap, dataMap) {
+// ---- Chinese names (optional; see --names-zh) -----------------------------
+//
+// The machine cache is keyed by A-number AND the English name it translated,
+// so a sequence the OEIS has since renamed shows English until the cache is
+// refreshed rather than carrying a translation of its old name. Hand names
+// (src/i18n/oeis-names.zh.json, the gallery and presets) win over the cache.
+
+export function loadNamesZh(text) {
+  const map = new Map();
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    const r = JSON.parse(line);
+    if (r.a && r.en && r.zh) map.set(r.a, { en: r.en, zh: r.zh });
+  }
+  return map;
+}
+
+export function zhNameFor(id, enName, zhMap, handMap) {
+  if (handMap[id]) return handMap[id].zh;
+  const m = zhMap.get(id);
+  return m && m.en === enName ? m.zh : '';
+}
+
+// One "A000045\t<zh>\t<en>" line per sequence; zh empty where none exists.
+export function zhIndexLines(nameMap, zhMap, handMap) {
+  const out = [];
+  for (const [id, name] of nameMap) out.push(`${id}\t${zhNameFor(id, name, zhMap, handMap)}\t${name}`);
+  return out;
+}
+
+export function namesZhMeta(nameMap, zhMap, handMap, model, generated) {
+  let hand = 0, machine = 0;
+  for (const [id, name] of nameMap) {
+    if (handMap[id]) hand++;
+    else if (zhNameFor(id, name, zhMap, handMap)) machine++;
+  }
+  return {
+    generated, model, count: hand + machine, hand_count: hand, machine_count: machine,
+    license: 'CC BY-SA 4.0',
+    notice: `Chinese sequence names are machine translations produced for ulam.briansheppard.com with ${model}; they are not OEIS text and the English name is authoritative. Adapted from the OEIS names file under CC BY-SA 4.0 and licensed the same way: https://creativecommons.org/licenses/by-sa/4.0/`,
+  };
+}
+
+// Groups nameMap/dataMap into { shard -> { aNumber -> { n, d[, z] } } }.
+function buildShards(nameMap, dataMap, zhMap = null, handMap = {}) {
   const shards = new Map();
   for (const [id, name] of nameMap) {
     const shard = shardFor(id);
     let bucket = shards.get(shard);
     if (!bucket) { bucket = {}; shards.set(shard, bucket); }
     bucket[id] = { n: name, d: dataMap.get(id) ?? '' };
+    if (zhMap) {
+      const z = zhNameFor(id, name, zhMap, handMap);
+      if (z) bucket[id].z = z;
+    }
   }
   return shards;
 }
@@ -230,7 +282,18 @@ async function main() {
   const searchIndexText = searchIndexLines.join('\n') + '\n';
   const searchIndexBytes = Buffer.byteLength(searchIndexText);
 
-  const shards = buildShards(nameMap, dataMap);
+  // Chinese names, when a cache was given. Without one the build is exactly
+  // what it was before, and the Chinese page shows English names.
+  let zhMap = null, handMap = {}, zhIndexText = null;
+  if (args.namesZh) {
+    console.log(`Reading Chinese names from ${args.namesZh} ...`);
+    zhMap = loadNamesZh(readFileSync(path.resolve(args.namesZh), 'utf8'));
+    handMap = createRequire(import.meta.url)('../src/i18n/oeis-names.zh.json');
+    zhIndexText = zhIndexLines(nameMap, zhMap, handMap).join('\n') + '\n';
+    console.log(`Chinese names: ${zhMap.size} in cache, ${Object.keys(handMap).length} by hand.`);
+  }
+
+  const shards = buildShards(nameMap, dataMap, zhMap, handMap);
   let { jsonByShard, bytes: seqBytes } = serializeShards(shards);
 
   let totalBytes = seqBytes + searchIndexBytes;
@@ -257,6 +320,11 @@ async function main() {
   }
   const searchIndexPath = path.join(OUT_DIR, 'search-index.txt');
   writeFileSync(searchIndexPath, searchIndexText);
+  const zhIndexPath = path.join(OUT_DIR, 'search-index.zh.txt');
+  if (zhIndexText !== null) {
+    writeFileSync(zhIndexPath, zhIndexText);
+    totalBytes += Buffer.byteLength(zhIndexText);
+  }
 
   const meta = {
     generated: new Date().toISOString(),
@@ -264,6 +332,7 @@ async function main() {
     source: 'oeis.org names.gz + stripped.gz',
     license: 'CC BY-SA 4.0',
   };
+  if (zhMap) meta.names_zh = namesZhMeta(nameMap, zhMap, handMap, args.namesZhModel, meta.generated);
   const metaText = JSON.stringify(meta, null, 2) + '\n';
   writeFileSync(path.join(OUT_DIR, 'meta.json'), metaText);
   totalBytes += Buffer.byteLength(metaText);
@@ -275,7 +344,9 @@ async function main() {
   // than silently shipping corrupted names to production.
   const writtenIndexText = readFileSync(searchIndexPath, 'utf8');
   const nonAsciiLines = countNonAsciiLines(writtenIndexText);
-  const replacementChars = countReplacementChars(writtenIndexText);
+  // Both indexes get the guard: the Chinese one is nothing but multi-byte text.
+  const replacementChars = countReplacementChars(writtenIndexText)
+    + (zhIndexText !== null ? countReplacementChars(readFileSync(zhIndexPath, 'utf8')) : 0);
 
   console.log('---');
   console.log(`Sequences: ${nameMap.size}`);
@@ -283,6 +354,7 @@ async function main() {
   console.log(`Terms cap: ${capped ? `${TERMS_CAP_WHEN_OVERSIZED} terms/sequence (applied)` : 'none (full stripped.gz terms retained)'}`);
   console.log(`seq/*.json: ${mb(seqBytes)}`);
   console.log(`search-index.txt: ${mb(searchIndexBytes)}`);
+  if (zhMap) console.log(`search-index.zh.txt: ${mb(Buffer.byteLength(zhIndexText))} (${meta.names_zh.count} Chinese names: ${meta.names_zh.hand_count} hand, ${meta.names_zh.machine_count} machine)`);
   console.log(`Non-ASCII names: ${nonAsciiLines}`);
   console.log(`Total bytes written: ${totalBytes} (${mb(totalBytes)})`);
 

@@ -1,4 +1,7 @@
 import type { Sequence } from './sequence';
+import { t } from '../i18n/t';
+import { currentLocale } from '../i18n/locale';
+import { applyHandNames } from '../i18n/names';
 
 export type FetchLike = (url: string) => Promise<{
   ok: boolean; status: number;
@@ -9,18 +12,18 @@ const defaultFetch: FetchLike = (url) => fetch(url);
 
 export function normalizeANumber(input: string): string {
   const m = input.trim().match(/^[Aa]?(\d{1,6})$/);
-  if (!m) throw new Error(`"${input}" is not an OEIS A-number.`);
+  if (!m) throw new Error(t('oeis.notANumber', { input }));
   return 'A' + m[1]!.padStart(6, '0');
 }
 
-export interface OeisSearchHit { aNumber: string; name: string; }
+export interface OeisSearchHit { aNumber: string; name: string; nameZh?: string; }
 
 // Static data hosted at /data/, built by scripts/build-oeis-index.mjs from
 // OEIS's own daily bulk downloads (names.gz + stripped.gz). OEIS's /search
 // endpoint 403s for datacenter IPs behind Cloudflare's bot challenge, so the
 // deployed app cannot proxy it; these static files are the documented path
 // for bulk consumers instead. See the task-19b brief for the full story.
-interface ShardEntry { n: string; d: string; }
+interface ShardEntry { n: string; d: string; z?: string; }
 type ShardFile = Record<string, ShardEntry>;
 
 function shardFor(aNumber: string): string {
@@ -35,7 +38,7 @@ function parseTerms(termsCsv: string): bigint[] {
 
 export async function lookupById(aNumber: string, fetchFn: FetchLike = defaultFetch): Promise<Sequence> {
   const id = normalizeANumber(aNumber);
-  const notFound = () => new Error(`No OEIS sequence found for ${id}.`);
+  const notFound = () => new Error(t('oeis.notFound', { id }));
   const res = await fetchFn(`/data/seq/${shardFor(id)}.json`);
   if (!res.ok) {
     // A 5xx means the /data/* origin itself is broken (bad deploy, outage),
@@ -43,13 +46,15 @@ export async function lookupById(aNumber: string, fetchFn: FetchLike = defaultFe
     // surface that distinctly rather than folding it into the not-found
     // message. A missing shard normally 404s (unknown/out-of-range id) and
     // is treated the same as a present-shard-but-missing-key below.
-    if (res.status >= 500) throw new Error(`OEIS data request failed (HTTP ${res.status}).`);
+    if (res.status >= 500) throw new Error(t('oeis.dataFailed', { status: res.status }));
     throw notFound();
   }
   const shard = (await res.json()) as ShardFile;
   const entry = shard[id];
   if (!entry) throw notFound();
-  return { terms: parseTerms(entry.d), aNumber: id, name: entry.n, offset: 0, source: 'oeis' };
+  const seq: Sequence = { terms: parseTerms(entry.d), aNumber: id, name: entry.n, offset: 0, source: 'oeis' };
+  if (entry.z) { seq.nameZh = entry.z; seq.nameZhSource = 'machine'; }
+  return applyHandNames(seq);
 }
 
 // The search index (/data/search-index.txt, one "A000045\tname" line per
@@ -75,18 +80,54 @@ function copyStr(s: string): string {
   return (' ' + s).slice(1);
 }
 
+const INDEX_EN = '/data/search-index.txt';
+// "A000045\t<zh>\t<en>" per line; the zh column is empty where no translation exists.
+const INDEX_ZH = '/data/search-index.zh.txt';
+
+function parseIndexLine(line: string, zhIndex: boolean): OeisSearchHit | null {
+  const a = line.indexOf('\t');
+  if (a < 0) return null;
+  const aNumber = copyStr(line.slice(0, a));
+  if (!zhIndex) return { aNumber, name: copyStr(line.slice(a + 1)) };
+  const b = line.indexOf('\t', a + 1);
+  if (b < 0) return { aNumber, name: copyStr(line.slice(a + 1)) };
+  const zh = line.slice(a + 1, b);
+  const hit: OeisSearchHit = { aNumber, name: copyStr(line.slice(b + 1)) };
+  if (zh) hit.nameZh = copyStr(zh);
+  return hit;
+}
+
+/**
+ * The Chinese page asks for its own index first. Until Plan B publishes it
+ * the English one is there, and search must keep working rather than show a
+ * failed-to-load banner, so any non-OK answer falls through.
+ */
+async function fetchIndexText(fetchFn: FetchLike): Promise<{ text: string; zh: boolean }> {
+  if (currentLocale() === 'zh') {
+    const res = await fetchFn(INDEX_ZH);
+    if (res.ok) {
+      const text = await res.text();
+      // A host that answers a missing file with an HTML page and a 200 would
+      // otherwise yield an empty index and silent "no matches". A real zh
+      // index line has two tabs.
+      const first = text.slice(0, text.indexOf('\n') >>> 0);
+      if (first.split('\t').length === 3) return { text, zh: true };
+    }
+  }
+  const res = await fetchFn(INDEX_EN);
+  if (!res.ok) throw new Error(t('oeis.indexFailed', { status: res.status }));
+  return { text: await res.text(), zh: false };
+}
+
 function loadSearchIndex(fetchFn: FetchLike): Promise<OeisSearchHit[]> {
   if (!searchIndexPromise) {
     searchIndexPromise = (async () => {
-      const res = await fetchFn('/data/search-index.txt');
-      if (!res.ok) throw new Error(`Failed to load the OEIS search index (HTTP ${res.status}).`);
-      const text = await res.text();
+      const { text, zh } = await fetchIndexText(fetchFn);
       const hits: OeisSearchHit[] = [];
       for (const line of text.split('\n')) {
         if (!line) continue;
-        const tab = line.indexOf('\t');
-        if (tab < 0) continue;
-        hits.push({ aNumber: copyStr(line.slice(0, tab)), name: copyStr(line.slice(tab + 1)) });
+        const hit = parseIndexLine(line, zh);
+        if (hit) hits.push(hit);
       }
       return hits;
     })().catch((err: unknown) => {
@@ -107,7 +148,7 @@ export async function search(query: string, fetchFn: FetchLike = defaultFetch): 
 
   const hits: OeisSearchHit[] = [];
   for (const hit of index) {
-    const matches = hit.name.toLowerCase().includes(qLower) ||
+    const matches = hit.name.toLowerCase().includes(qLower) || (hit.nameZh?.includes(q) ?? false) ||
       (idQuery !== null && hit.aNumber.startsWith(idQuery));
     if (matches) {
       hits.push(hit);
@@ -139,7 +180,7 @@ export function parseBFile(text: string, cap: number): bigint[] {
     expectedIndex = idx + 1n;
     if (terms.length >= cap) break;
   }
-  if (terms.length === 0) throw new Error('B-file contained no terms.');
+  if (terms.length === 0) throw new Error(t('oeis.bfileEmpty'));
   return terms;
 }
 
@@ -169,7 +210,7 @@ export async function fetchBFile(
 ): Promise<BFileResult> {
   const id = normalizeANumber(aNumber);
   const res = await fetchFn(`/api/${id}/b${id.slice(1)}.txt`);
-  if (!res.ok) throw new Error(`B-file request failed (HTTP ${res.status}).`);
+  if (!res.ok) throw new Error(t('oeis.bfileFailed', { status: res.status }));
   // Parsed one past the cap, so overrun is observable without a second pass
   // over the text or a duplicate of parseBFile's line rules - the discontinuity
   // break included, which a naive line count would get wrong.

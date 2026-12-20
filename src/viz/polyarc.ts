@@ -3,6 +3,7 @@ import type { Params, Size, Visualizer } from './types';
 import { strokePath } from './turtle';
 import { styleFromParams } from './style';
 import { pathTransform, toScreen, nearestIndex } from './pathTransform';
+import { t } from '../i18n/t';
 
 /** Samples per term for a gently bending path. What this view always used. */
 const MIN_SEGMENTS = 8;
@@ -248,24 +249,24 @@ export function handOf(params: Params): number {
 
 export const polyarcViz: Visualizer = {
   id: 'polyarc',
-  name: 'Polyarc curve',
+  name: t('viz.polyarc.name'),
   family: 'trajectory',
   minTerms: 4,
   explain: {
-    short: 'An NCurve-style smooth curve, bending by each term mod N.',
-    long: 'The technique from the SeqFan thread that prompted this project: each term bends the path by an angle set by its residue, drawn as a smooth arc rather than a hard corner. The arc is angle x (a(n) mod b) + c degrees, which covers the NCurve rule at angle 1 and the centred-residue variant at c = -angle x (b-1)/2. Raising b past a handful of residues is where the organic shapes come from: at b = 360 every whole degree is reachable. It has a limit worth knowing: once b is larger than every term, the residues are the terms and raising it further changes nothing, so A000002 with its 1s and 2s has exactly two distinct settings of b and looks like a broken control. Turn sets which way the pen bends: ncurve matches NCurve\'s own drawings, and maths draws their mirror image. Whether those shapes mean anything is exactly the open question here -- draw a null model beside it and see which of them a scrambling of the same numbers also produces.',
+    short: t('viz.polyarc.short'),
+    long: t('viz.polyarc.long'),
   },
   params: [
     // Defaults reproduce the previous centred view exactly: 30 x (r - 3) is
     // 30r - 90, so angle 30 / mod 7 / offset -90 draws what it always drew.
-    { kind: 'number', id: 'angle', label: 'Angle x', default: 30, min: 1, max: 120, step: 1 },
+    { kind: 'number', id: 'angle', label: t('viz.polyarc.param.angle'), default: 30, min: 1, max: 120, step: 1 },
     // To 360 rather than 32. NCurve's default is mod 360, and the old cap was
     // what put its drawings out of reach.
-    { kind: 'number', id: 'modulus', label: 'Mod b', default: 7, min: 2, max: 360, step: 1 },
-    { kind: 'number', id: 'offset', label: '+/- c', default: -90, min: -360, max: 360, step: 1 },
+    { kind: 'number', id: 'modulus', label: t('viz.polyarc.param.modulus'), default: 7, min: 2, max: 360, step: 1 },
+    { kind: 'number', id: 'offset', label: t('viz.polyarc.param.offset'), default: -90, min: -360, max: 360, step: 1 },
     // Handedness. 'ncurve' draws what NCurve draws; 'maths' is the mirror
     // image, with positive turns anticlockwise. See handOf.
-    { kind: 'select', id: 'turn', label: 'Turn', default: 'ncurve', options: ['ncurve', 'maths'] },
+    { kind: 'select', id: 'turn', label: t('viz.polyarc.param.turn'), default: 'ncurve', options: ['ncurve', 'maths'], optionLabels: { ncurve: t('viz.polyarc.option.turn.ncurve'), maths: t('viz.polyarc.option.turn.maths') } },
   ],
   render(seq: SequenceView, params: Params, ctx: CanvasRenderingContext2D, size: Size) {
     const opts = sampled(seq, params);

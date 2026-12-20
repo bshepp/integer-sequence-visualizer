@@ -12,6 +12,7 @@ export function citationFor(opts: {
   seq: Sequence; vizName: string; url: string; accessed: string;
 }): string {
   const { seq, vizName, url, accessed } = opts;
+  // seq.name, never displayName(): a citation is bibliographic and must read the same on both pages.
   const subject = seq.aNumber ? `${seq.aNumber} (${seq.name})` : seq.name;
   return [
     `Ulam: OEIS sequence visualizer. ${vizName} of ${subject}, ${seq.terms.length} terms.`,

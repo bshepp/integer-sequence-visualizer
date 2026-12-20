@@ -4,6 +4,7 @@ import type { Params, Size, Visualizer } from './types';
 import { minMax } from './mathUtils';
 import { strokeColorAt, styleFromParams } from './style';
 import { canvasTheme } from './theme';
+import { t } from '../i18n/t';
 
 const MARGIN = 28;
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
@@ -137,16 +138,16 @@ function domainFromParams(params: Params): { lo: number; hi: number } | undefine
 
 export const histogramViz: Visualizer = {
   id: 'histogram',
-  name: 'Histogram',
+  name: t('viz.histogram.name'),
   family: 'stats',
   minTerms: 4,
   explain: {
-    short: 'How often each value, gap, or digit occurs across the sequence.',
-    long: 'Bins the chosen quantity and counts occurrences, discarding order entirely. Because order is discarded, a permutation null produces exactly the same histogram as the real sequence -- which is itself informative: it proves the histogram can only ever tell you about the value distribution, never about arrangement. Difference and matched-random nulls do move it.',
+    short: t('viz.histogram.short'),
+    long: t('viz.histogram.long'),
   },
   params: [
-    { kind: 'select', id: 'target', label: 'Of', default: 'terms', options: ['terms', 'logmagnitude', 'gaps', 'digits', 'leading'] },
-    { kind: 'number', id: 'bins', label: 'Bins', default: 20, min: 4, max: 60, step: 1 },
+    { kind: 'select', id: 'target', label: t('viz.histogram.param.target'), default: 'terms', options: ['terms', 'logmagnitude', 'gaps', 'digits', 'leading'], optionLabels: { terms: t('viz.histogram.option.target.terms'), logmagnitude: t('viz.histogram.option.target.logmagnitude'), gaps: t('viz.histogram.option.target.gaps'), digits: t('viz.histogram.option.target.digits'), leading: t('viz.histogram.option.target.leading') } },
+    { kind: 'number', id: 'bins', label: t('viz.histogram.param.bins'), default: 20, min: 4, max: 60, step: 1 },
   ],
   statistics(seq: SequenceView, params: Params) {
     const { counts } = computeHistogram(

@@ -6,8 +6,13 @@ import { getVisualizer } from '../viz/registry';
 import { surrogateSequence } from './comparison';
 import { canvasTheme, withCanvas } from '../viz/theme';
 import { buildFeedbackLink } from './feedbackLink';
+import { buildLangSwitch } from './langSwitch';
 import { NCURVE_URL } from './links';
 import { primes } from '../examples/sequences';
+import { t } from '../i18n/t';
+import { fmtInt } from '../i18n/locale';
+import { en, type Key } from '../i18n/en';
+import { zh } from '../i18n/zh';
 
 /** Reserved literal hashes, checked before decodeState so they cannot collide. */
 export const EXAMPLES_HASH = 'examples';
@@ -46,7 +51,9 @@ export function shouldShowLanding(hash: string): boolean {
  * The <title>, og:title and twitter:title in index.html carry it too and
  * cannot import it; tests/ui/copy.test.ts reads the file and pins all three.
  */
-export const HEADLINE = 'Which part of the picture is the sequence?';
+export const HEADLINE: string = en['landing.headline'];
+/** The Chinese headline, for the zh/index.html head test. */
+export const HEADLINE_ZH: string = zh['landing.headline'];
 
 /**
  * Character budget for the line under the hero's term-count buttons.
@@ -67,16 +74,9 @@ export const NOTE_MAX_CHARS = 176;
  * reproduces one named number, which is not the same as whether a pattern is
  * real, meaningful, or characteristic of the sequence.
  */
-const VERDICT_LABEL: Record<ExampleEntry['verdict'], string> = {
-  // "every null" invited the reading "every null model there could be", which
-  // is infinitely many and not what was run. Three were.
-  'survives-steps': 'Survives all three nulls',
-  'explained-by-steps': 'Explained by its steps',
-  'explained-by-trend': 'Explained by its trend',
-  untestable: 'No null can test it',
-  foregone: 'Rejection was guaranteed',
-  open: 'Not yet measured',
-};
+// "every null" invited the reading "every null model there could be", which
+// is infinitely many and not what was run. Three were.
+const verdictLabel = (v: ExampleEntry['verdict']): string => t(`verdict.${v}` as Key);
 
 /**
  * Renders an entry into a canvas at the given size.
@@ -124,7 +124,7 @@ function paintEntryInner(entry: ExampleEntry, canvas: HTMLCanvasElement, w: numb
   // images get screenshotted and shared, and a picture of a sequence that does
   // not say which sequence - or how many terms of it - is not much use.
   const who = entry.sequence.aNumber ?? entry.sequence.name;
-  const identity = `${who} · ${entry.sequence.terms.length.toLocaleString()} terms`;
+  const identity = t('identity.terms', { who, n: fmtInt(entry.sequence.terms.length) });
   // Backed for the same reason the engine's are: the drawing reaches the top
   // edge of these thumbnails routinely.
   const caption = (text: string, x: number) => {
@@ -146,8 +146,8 @@ function paintEntryInner(entry: ExampleEntry, canvas: HTMLCanvasElement, w: numb
     ctx.strokeStyle = canvasTheme().grid;
     ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
     paint(surrogateSequence(entry.sequence, entry.state.surrogate, entry.state.seed), w / 2 + 1, half);
-    caption(`real - ${identity}`, 8);
-    caption(`${entry.state.surrogate} null`, w / 2 + 9);
+    caption(t('identity.labelled', { role: t('panel.real'), identity }), 8);
+    caption(t('identity.null', { surrogate: t(`null.${entry.state.surrogate}.name` as Key) }), w / 2 + 9);
   } else {
     paint(entry.sequence, 0, w);
     caption(identity, 8);
@@ -199,7 +199,7 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
 
   const h1 = document.createElement('h1');
   h1.className = 'landing-title';
-  h1.textContent = HEADLINE;
+  h1.textContent = t('landing.headline');
 
   const lede = document.createElement('p');
   lede.className = 'landing-lede';
@@ -217,8 +217,7 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   // still made by the hero caption, by the write-up, and by About's method
   // section, and the headline no longer overclaims in the way that made it
   // necessary here.
-  lede.textContent =
-    'Integer sequences make beautiful pictures. Every pattern you see is really there; the question is which of them belong to the sequence and which to the way it is drawn.';
+  lede.textContent = t('landing.lede');
 
   // The origin credit belongs on the first page a visitor sees, not three
   // clicks away on About. "Prompted by" rather than "based on" because that is
@@ -227,14 +226,14 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   // read as implying George had a hand in the rest of it.
   const credit = document.createElement('p');
   credit.className = 'landing-credit';
-  credit.append('Prompted by ');
+  credit.append(t('landing.credit.before'));
   const ncurve = document.createElement('a');
   ncurve.href = NCURVE_URL;
   ncurve.target = '_blank';
   ncurve.rel = 'noopener noreferrer';
   ncurve.textContent = 'NCurve';
   credit.appendChild(ncurve);
-  credit.append(", George Whale's OEIS curve visualizer, and the question he asked about it on the SeqFan mailing list.");
+  credit.append(t('landing.credit.after'));
 
   const heroFigure = document.createElement('figure');
   heroFigure.className = 'landing-hero';
@@ -244,20 +243,20 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   const heroButton = document.createElement('button');
   heroButton.className = 'landing-hero-button';
   heroButton.type = 'button';
-  heroButton.setAttribute('aria-label', `Open ${hero.title} in the engine`);
+  heroButton.setAttribute('aria-label', t('landing.openHero', { title: hero.title }));
   // openEntry() takes the entry's own sequence, so this opens the engine at the
   // count currently displayed. Handing it the 58-term hero while a 10,000-term
   // drawing was on screen would be the exact mismatch this site keeps hunting.
   heroButton.addEventListener('click', () => opts.onPick(heroAt(shownCount)));
   const heroCanvas = document.createElement('canvas');
   heroCanvas.setAttribute('role', 'img');
-  heroCanvas.setAttribute('aria-label', `${hero.title}. ${hero.caption}`);
+  heroCanvas.setAttribute('aria-label', t('landing.heroAlt', { title: hero.title, caption: hero.caption }));
   heroButton.appendChild(heroCanvas);
   const heroCaption = document.createElement('figcaption');
   heroCaption.className = 'landing-hero-caption';
   const verdictTag = document.createElement('span');
   verdictTag.className = `verdict verdict--${hero.verdict}`;
-  verdictTag.textContent = VERDICT_LABEL[hero.verdict];
+  verdictTag.textContent = verdictLabel(hero.verdict);
   heroCaption.append(verdictTag, document.createTextNode(` ${hero.caption}`));
 
   // Redraws the hero in place. The whole engine runs on this page already -
@@ -267,10 +266,10 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   const countRow = document.createElement('div');
   countRow.className = 'hero-counts';
   countRow.setAttribute('role', 'group');
-  countRow.setAttribute('aria-label', 'Redraw the hero with this many primes');
+  countRow.setAttribute('aria-label', t('landing.countsLabel'));
   const countLabel = document.createElement('span');
   countLabel.className = 'hero-counts-label';
-  countLabel.textContent = 'Draw it with';
+  countLabel.textContent = t('landing.drawWith');
   countRow.appendChild(countLabel);
 
   const heroNote = document.createElement('p');
@@ -281,15 +280,15 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'hero-count';
-    b.textContent = n.toLocaleString();
-    b.setAttribute('aria-label', `${n.toLocaleString()} primes`);
+    b.textContent = fmtInt(n);
+    b.setAttribute('aria-label', t('landing.countAria', { n: fmtInt(n) }));
     b.addEventListener('click', () => showCount(n));
     countRow.appendChild(b);
     return b;
   });
   const countUnit = document.createElement('span');
   countUnit.className = 'hero-counts-label';
-  countUnit.textContent = 'primes';
+  countUnit.textContent = t('landing.primesUnit');
   countRow.appendChild(countUnit);
 
   function paintCount(n: number): void {
@@ -301,14 +300,12 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
     // time a count button was pressed. NOTE_MAX_CHARS is the budget, and a test
     // enforces it - the copy is the thing that will drift, not the CSS.
     heroNote.textContent = n === HERO_COUNTS[0]
-      ? `${n.toLocaleString()} primes - all the OEIS publishes inline - drawn in ${ms} ms.`
+      ? t('landing.heroNote.inline', { n: fmtInt(n), ms })
       // Names the count the prose below is about. That prose opens "This is 58
       // primes" and carries measurements taken at 58, so leaving it unqualified
       // under a 10,000-term drawing would be a caption describing the wrong
       // picture - the exact fault this site spends its time pointing out.
-      : `${n.toLocaleString()} primes, drawn in ${ms} ms. A longer walk is fitted smaller, `
-        + 'so every coil shrinks: detail goes down, not up. '
-        + `The write-up below describes the ${HERO_COUNTS[0]!.toLocaleString()}-term drawing.`;
+      : t('landing.heroNote.more', { n: fmtInt(n), ms, base: fmtInt(HERO_COUNTS[0]!) });
   }
 
   function showCount(n: number): void {
@@ -318,15 +315,13 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
       b.classList.toggle('hero-count--on', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    heroButton.setAttribute('aria-label',
-      `Open ${hero.title}, ${n.toLocaleString()} terms, in the engine`);
-    heroCanvas.setAttribute('aria-label',
-      `${hero.title}, ${n.toLocaleString()} terms. ${hero.caption}`);
+    heroButton.setAttribute('aria-label', t('landing.openHeroAt', { title: hero.title, n: fmtInt(n) }));
+    heroCanvas.setAttribute('aria-label', t('landing.heroAltAt', { title: hero.title, n: fmtInt(n), caption: hero.caption }));
     if (n < 2000) { paintCount(n); return; }
     // The big ones block the main thread for around a second. Two frames: one
     // to show the pressed button and the notice, one to start the render -
     // otherwise the page freezes with no sign it heard the click.
-    heroNote.textContent = `Drawing ${n.toLocaleString()} primes...`;
+    heroNote.textContent = t('landing.heroNote.drawing', { n: fmtInt(n) });
     requestAnimationFrame(() => requestAnimationFrame(() => paintCount(n)));
   }
 
@@ -341,12 +336,12 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   const open = document.createElement('button');
   open.className = 'landing-open';
   open.type = 'button';
-  open.textContent = 'Open the full engine';
+  open.textContent = t('landing.open');
   open.addEventListener('click', () => opts.onOpen());
   const about = document.createElement('button');
   about.className = 'landing-about';
   about.type = 'button';
-  about.textContent = 'About & citations';
+  about.textContent = t('landing.about');
   about.addEventListener('click', () => opts.onAbout());
   actions.append(open, about);
 
@@ -363,7 +358,7 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
       label.className = 'example-thumb-label';
       const tag = document.createElement('span');
       tag.className = `verdict verdict--${entry.verdict}`;
-      tag.textContent = VERDICT_LABEL[entry.verdict];
+      tag.textContent = verdictLabel(entry.verdict);
       label.append(tag, document.createTextNode(` ${entry.title}`));
       btn.append(canvas, label);
       btn.addEventListener('click', () => opts.onPick(entry));
@@ -376,7 +371,7 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
 
   const stripLabel = document.createElement('h2');
   stripLabel.className = 'landing-strip-label';
-  stripLabel.textContent = 'More worked examples: click any to open it in the engine';
+  stripLabel.textContent = t('landing.strip.worked');
 
   const strip = buildStrip(workedEntries().slice(1));
 
@@ -384,11 +379,11 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   // pictures somebody liked, with nothing measured about any of them.
   const threadLabel = document.createElement('h2');
   threadLabel.className = 'landing-strip-label';
-  threadLabel.textContent = 'From the SeqFan thread: named, drawn, and never tested';
+  threadLabel.textContent = t('landing.strip.thread');
 
   const threadNote = document.createElement('p');
   threadNote.className = 'landing-strip-note';
-  threadNote.append('Sequences Bill McEachen picked out of ');
+  threadNote.append(t('landing.thread.before'));
   const ncurve2 = document.createElement('a');
   ncurve2.href = NCURVE_URL;
   ncurve2.target = '_blank';
@@ -399,35 +394,33 @@ export function buildLanding(opts: LandingOptions): HTMLElement {
   // flex row whose left edge moves with how many thumbnails fit, so there is no
   // stable edge to align to - and centred text stops being readable at about
   // three lines. It ran to five.
-  threadNote.append(
-    ' and named, drawn at the settings NCurve printed on his own images. Each opens '
-    + 'with a null model beside it, and nobody has run one yet - so you can be the first.',
-  );
+  threadNote.append(t('landing.thread.after'));
 
   const threadStrip = buildStrip(threadEntries());
 
   const attribution = document.createElement('p');
   attribution.className = 'landing-attribution';
-  attribution.append('Sequence data from ');
+  attribution.append(t('attribution.before'));
   const link = document.createElement('a');
   link.href = 'https://oeis.org/';
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.textContent = 'The On-Line Encyclopedia of Integer Sequences';
-  attribution.append(link, '®, © OEIS Foundation Inc., used under ');
+  link.textContent = t('attribution.oeis');
+  attribution.append(link, t('attribution.middle'));
   const cc = document.createElement('a');
   cc.href = 'https://creativecommons.org/licenses/by-sa/4.0/';
   cc.target = '_blank';
   cc.rel = 'noopener noreferrer';
   cc.textContent = 'CC BY-SA 4.0';
-  attribution.append(cc, '.');
+  attribution.append(cc, t('attribution.after'));
 
-  if (opts.themeToggle) {
-    const nav = document.createElement('div');
-    nav.className = 'landing-nav';
-    nav.appendChild(opts.themeToggle);
-    el.appendChild(nav);
-  }
+  // Always built: the language switch lives here even when the caller has
+  // no theme toggle to hand over (tests, and any future embed).
+  const nav = document.createElement('div');
+  nav.className = 'landing-nav';
+  nav.appendChild(buildLangSwitch());
+  if (opts.themeToggle) nav.appendChild(opts.themeToggle);
+  el.appendChild(nav);
   const feedback = buildFeedbackLink('landing-feedback');
 
   el.append(

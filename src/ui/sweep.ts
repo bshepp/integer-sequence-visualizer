@@ -2,6 +2,7 @@ import { SequenceView, type Sequence } from '../sequence/sequence';
 import { labelledControl } from './a11y';
 import type { Params, Visualizer } from '../viz/types';
 import { canvasTheme, withCanvas } from '../viz/theme';
+import { t } from '../i18n/t';
 
 // `count` values spread uniformly across [min, max]. The endpoints (`min`, `max`)
 // are always included exactly. Interior values are snapped to the step grid
@@ -38,7 +39,7 @@ export function buildSweepView(opts: {
   overlay.className = 'sweep-overlay';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', 'Parameter sweep');
+  overlay.setAttribute('aria-label', t('sweep.title'));
   overlay.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); opts.onClose(); }
   });
@@ -61,12 +62,12 @@ export function buildSweepView(opts: {
   }
   picker.value = paramId;
   picker.addEventListener('change', () => { paramId = picker.value; renderGrid(); });
-  bar.append(labelledControl('Sweep which parameter', picker, { visible: true }));
+  bar.append(labelledControl(t('sweep.which'), picker, { visible: true }));
 
   const close = document.createElement('button');
   close.className = 'sweep-close';
   close.type = 'button';
-  close.textContent = '× close';
+  close.textContent = t('sweep.close');
   close.addEventListener('click', opts.onClose);
   overlay.appendChild(close);
 

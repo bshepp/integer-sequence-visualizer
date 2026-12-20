@@ -3,6 +3,7 @@ import type { Params, Size, Visualizer } from './types';
 import { spiralLayout } from './gridUtils';
 import { strokeColorAt, styleFromParams, type RenderStyle } from './style';
 import { canvasTheme } from './theme';
+import { t } from '../i18n/t';
 
 function cellColor(
   seq: SequenceView, i: number, colorBy: string, modulus: number, maxLog: number, style: RenderStyle,
@@ -25,16 +26,16 @@ function cellColor(
 
 export const ulamViz: Visualizer = {
   id: 'ulam',
-  name: 'Ulam-style spiral',
+  name: t('viz.ulam.name'),
   family: 'grid',
   minTerms: 4,
   explain: {
-    short: 'Terms laid out along a square spiral, coloured by value.',
-    long: 'Walks outward in a square spiral, one cell per term, colouring each cell from the term value. Ulam discovered that primes plotted this way fall on visible diagonals. Be careful here: the spiral path itself imposes strong geometry, so smooth or near-linear sequences produce beautiful rings and diagonals that say nothing about the sequence. Comparing against a permutation null is the check -- if the pattern is still there once the numbers have been shuffled, the layout drew it, not the sequence.',
+    short: t('viz.ulam.short'),
+    long: t('viz.ulam.long'),
   },
   params: [
-    { kind: 'select', id: 'colorBy', label: 'Color by', default: 'mod', options: ['mod', 'parity', 'magnitude'] },
-    { kind: 'number', id: 'modulus', label: 'Modulus', default: 6, min: 2, max: 32, step: 1 },
+    { kind: 'select', id: 'colorBy', label: t('viz.ulam.param.colorBy'), default: 'mod', options: ['mod', 'parity', 'magnitude'], optionLabels: { mod: t('viz.ulam.option.colorBy.mod'), parity: t('viz.ulam.option.colorBy.parity'), magnitude: t('viz.ulam.option.colorBy.magnitude') } },
+    { kind: 'number', id: 'modulus', label: t('viz.ulam.param.modulus'), default: 6, min: 2, max: 32, step: 1 },
   ],
   render(seq: SequenceView, params: Params, ctx: CanvasRenderingContext2D, size: Size) {
     const n = seq.length;

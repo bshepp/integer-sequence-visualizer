@@ -1,5 +1,7 @@
 import type { Params } from './types';
 import { segmentsForParams } from './polyarc';
+import { t } from '../i18n/t';
+import { fmtInt } from '../i18n/locale';
 
 /**
  * What a redraw will cost, so a warning about it can be true.
@@ -101,7 +103,7 @@ export function bandFor(frameMs: number): CostBand {
 
 /** Rounded the way it would be said aloud, since it is an estimate either way. */
 function saySeconds(ms: number): string {
-  return ms >= 1000 ? `${(ms / 1000).toFixed(ms >= 10_000 ? 0 : 1)} seconds` : `${Math.round(ms / 50) * 50} ms`;
+  return ms >= 1000 ? t('cost.seconds', { s: (ms / 1000).toFixed(ms >= 10_000 ? 0 : 1) }) : t('cost.ms', { n: Math.round(ms / 50) * 50 });
 }
 
 /**
@@ -116,11 +118,9 @@ export function costMessage(
   const ms = estimateFrameMs(vizId, params, terms);
   const band = bandFor(ms);
   if (band === 'ok') return null;
-  const cost = `about ${saySeconds(ms)}`;
+  const cost = t('cost.about', { s: saySeconds(ms) });
   if (band === 'hot') {
-    return `At ${terms.toLocaleString()} terms the ${vizName} view takes ${cost} to redraw, `
-      + 'and the page stops responding while it draws. Every change redraws it.';
+    return t('cost.hot', { n: fmtInt(terms), view: vizName, cost });
   }
-  return `At ${terms.toLocaleString()} terms the ${vizName} view takes ${cost} to redraw, `
-    + 'and every change redraws it.';
+  return t('cost.caution', { n: fmtInt(terms), view: vizName, cost });
 }

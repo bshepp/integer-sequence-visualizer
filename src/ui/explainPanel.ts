@@ -1,3 +1,4 @@
+import { t } from '../i18n/t';
 export interface ExplainPanel {
   el: HTMLElement;
   /** Opens the panel and takes focus. For a deliberate press of an (i). */
@@ -40,7 +41,7 @@ export function buildExplainPanel(onHide?: () => void): ExplainPanel {
   const close = document.createElement('button');
   close.className = 'explain-close';
   close.type = 'button';
-  close.setAttribute('aria-label', 'Close explanation');
+  close.setAttribute('aria-label', t('explain.close'));
   close.textContent = '×';
   close.addEventListener('click', () => hide());
 
