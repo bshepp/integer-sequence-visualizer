@@ -135,7 +135,8 @@ Added 2026-10-07, after the period this page was first written to cover.
 
 ## Ring or helix: the slide of a periodic 3D walk (draft)
 
-Added 2026-10-09. A draft, [`ring-or-helix.md`](ring-or-helix.md), unreviewed.
+Added 2026-10-09, revised 2026-12-20. A draft,
+[`ring-or-helix.md`](ring-or-helix.md), unreviewed.
 
 - **Brian set the direction.** He asked for a third dimension taken from the
   numbers rather than from position in the sequence, chose the next-digit rule
@@ -157,6 +158,15 @@ Added 2026-10-09. A draft, [`ring-or-helix.md`](ring-or-helix.md), unreviewed.
 - **Nobody has reviewed it, and it is not formalised.** Brian wants the drafts
   to appear in this repository as they are written rather than as a finished
   result, so this one is here at its first state.
+- **The second state, 20 December 2026.** On 19 December Claude proposed a
+  literature check and a test of the other three ways a reversed turn sequence
+  can match itself; Brian approved both and then asked for the results to be
+  written in. The search found that the ring-or-helix split itself was already
+  in print (Tom Verhoeff's 3D Looping Theorem, Bridges 2023), which the first
+  state did not know. The condition that decides between the two, and the
+  test for polygonal numbers, were not found in one search. The four-pattern
+  table, the straight drift and the example of a ring with no symmetry are
+  Claude's, and as unreviewed as the rest.
 
 ## The literature behind the drawings (draft)
 
@@ -247,6 +257,15 @@ Collected here because most of these were stated confidently first.
 - **"The same split as the fold-count theorem."** Said of the ring-or-helix
   result on 9 October 2026 after three cases; the hexagonal numbers are a
   counterexample. Corrected the same day in the draft and above.
+- **That reversing a turn sequence with both angles negated makes a ring.**
+  Predicted on 19 December 2026 before the test, and said to Brian as if it
+  followed from the theorem. It makes the frame return exactly, which is the
+  zero-turn case the theorem excludes, and the walk drifts in a straight line.
+  The odd numbers do this.
+- **Two slips in the October proof of the ring-or-helix theorem.** It named
+  the wrong frame at one step and described a single reflection as two, which
+  would have made it a rotation. The conclusion stood. Found on 20 December
+  2026 while writing the second state.
 - **The first literature contact sheet** (9 October 2026, night). Two errors at
   once: bends were not reduced to the signed range, so an arc bending 270
   degrees coiled backwards where the literature's turtle turns right, and the
