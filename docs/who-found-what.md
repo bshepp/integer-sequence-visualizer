@@ -284,7 +284,7 @@ Collected here because most of these were stated confidently first.
 
 ---
 
-The code is MIT-licensed and every measurement above is recomputed by a test in
+The code is Apache-2.0-licensed and every measurement above is recomputed by a test in
 this repository. The record this page was reconstructed from is a private working
 session and is not published. The [measurement log](measurement-log.md) has the
 numbers behind the renderer entries.

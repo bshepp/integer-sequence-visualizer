@@ -188,7 +188,7 @@ production, Vite's dev proxy locally (`npm run dev`). Sequence terms are
 
 ## Attribution and licensing
 
-This repository's own source code is licensed **MIT** (see
+This repository's own source code is licensed **Apache-2.0** (see
 [`LICENSE`](LICENSE)).
 
 Sequence data retrieved from OEIS and displayed by the app remains the

@@ -22,7 +22,7 @@
   },
   "keywords": [],
   "author": "Brian Sheppard",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "bugs": {
     "url": "https://github.com/bshepp/integer-sequence-visualizer/issues"
   },

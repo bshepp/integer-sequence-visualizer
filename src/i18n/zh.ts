@@ -435,7 +435,7 @@ export const zh: Record<Key, string> = {
   'about.section.credit': '致谢',
   'about.section.build': '构建方式',
   'about.thread.before': '讨论串：',
-  'about.repo.before': '源代码，MIT 许可：',
+  'about.repo.before': '源代码，Apache-2.0 许可：',
   'about.namesZh': '本站中文页面上带“机译”标记的数列名称为机器翻译（Claude Opus 5.5），并非 OEIS 的译文；其余中文名称由人工翻译。所有中文名称均以英文原名为准，并同样依 CC BY-SA 4.0 许可提供。',
 
   // Social card

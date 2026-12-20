@@ -436,7 +436,7 @@ export const en = {
   'about.section.credit': 'Credit',
   'about.section.build': 'How it was built',
   'about.thread.before': 'The thread: ',
-  'about.repo.before': 'Source, MIT licensed: ',
+  'about.repo.before': 'Source, Apache-2.0 licensed: ',
   'about.namesZh': 'On the Chinese page, sequence names marked as machine-translated come from Claude Opus 5.5 and are not OEIS text; the rest were translated by hand. The English name is authoritative in every case, and the Chinese names are licensed CC BY-SA 4.0 as well.',
 
   // Social card
